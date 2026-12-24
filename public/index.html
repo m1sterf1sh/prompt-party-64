@@ -5,79 +5,216 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Prompt Party 64</title>
   <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      margin: 0;
-      padding: 2rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .card {
-      background: #1e293b;
-      border-radius: 12px;
-      padding: 1.5rem;
-      max-width: 520px;
-      width: 100%;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-    }
-    input, button {
-      width: 100%;
-      padding: 0.75rem;
-      margin-top: 0.75rem;
-      border-radius: 8px;
-      border: none;
-      font-size: 1rem;
-      box-sizing: border-box;
-    }
-    input { background: #0f172a; color: #f8fafc; border: 1px solid #334155; }
-    button { background: #3b82f6; color: white; font-weight: 600; cursor: pointer; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    img { max-width: 100%; border-radius: 8px; margin-top: 1rem; }
+    :root { --bg:#0b1020; --card:#141c33; --accent:#6366f1; --accent2:#22d3ee; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:1.25rem; }
+    .wrap { max-width:960px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid #263358; border-radius:14px; padding:1.25rem; margin-bottom:1rem; }
+    .row { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; }
+    input, select, button { padding:.7rem .9rem; border-radius:10px; border:1px solid #334155; font-size:1rem; }
+    input, select { background:#0b1020; color:var(--text); flex:1; min-width:160px; }
+    button { background:var(--accent); color:#fff; border:none; font-weight:600; cursor:pointer; }
+    button.secondary { background:#1e293b; border:1px solid #475569; }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    .code { font-size:2rem; letter-spacing:.2em; font-weight:800; color:var(--accent2); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; }
+    .tile { background:#0b1020; border:1px solid #263358; border-radius:12px; padding:.75rem; }
+    .tile img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; display:block; }
+    .pill { display:inline-block; padding:.2rem .55rem; border-radius:999px; background:#1e293b; color:var(--accent2); font-size:.8rem; margin:.15rem; }
+    .muted { color:var(--muted); font-size:.9rem; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Prompt Party 64</h1>
-    <p>Replace this file with your full <code>prompt_party_64.html</code> preview code, or use the quick API test below once deployed to Vercel.</p>
-    <input id="promptInput" type="text" placeholder="Enter a test image prompt..." />
-    <button id="genBtn">Test /api/generate-image</button>
-    <p id="status"></p>
-    <img id="resultImg" alt="" style="display:none;" />
+  <div class="wrap">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h1 style="margin:0;">Prompt Party 64</h1>
+          <div class="muted" id="status">Pick Host (TV/Laptop) or Join (Phone)</div>
+        </div>
+        <div id="roomBadge"></div>
+      </div>
+    </div>
+
+    <!-- Role Picker -->
+    <div class="card" id="roleScreen">
+      <div class="row">
+        <input id="playerName" placeholder="Your name (for joining)" maxlength="14" />
+        <input id="roomInput" placeholder="4-letter room code" maxlength="6" style="text-transform:uppercase;" />
+      </div>
+      <div class="row" style="margin-top:.75rem;">
+        <select id="modeSelect">
+          <option value="painter">Painter Mode (1 target, others copy)</option>
+          <option value="duel">Free-for-All Prompts</option>
+        </select>
+        <button id="hostBtn">Host New Room</button>
+        <button id="joinBtn" class="secondary">Join Room</button>
+      </div>
+    </div>
+
+    <!-- Active Room -->
+    <div class="card" id="roomScreen" style="display:none;">
+      <div class="row" style="justify-content:space-between; margin-bottom:.75rem;">
+        <div>Round <strong id="roundNum">1</strong>/<span id="maxRounds">5</span> · Phase: <strong id="phaseLabel">lobby</strong></div>
+        <div id="playersList"></div>
+      </div>
+
+      <!-- Host Controls -->
+      <div id="hostControls" class="row" style="margin-bottom:1rem; display:none;">
+        <button id="startRoundBtn">Start / Next Round</button>
+        <button id="toVotingBtn" class="secondary">Open Voting</button>
+        <button id="toResultsBtn" class="secondary">Show Results</button>
+      </div>
+
+      <!-- Target Image (Painter Mode) -->
+      <div id="targetBox" class="tile" style="display:none; max-width:340px; margin-bottom:1rem;">
+        <div class="muted" style="margin-bottom:.4rem;">Target Image</div>
+        <img id="targetImg" alt="Target" />
+      </div>
+
+      <!-- Player Prompt Submission -->
+      <div id="promptBox" style="margin-bottom:1rem;">
+        <div class="row">
+          <input id="promptInput" placeholder="Write a prompt to generate your image..." />
+          <button id="submitBtn">Generate &amp; Submit</button>
+        </div>
+      </div>
+
+      <!-- Submissions / Voting Grid -->
+      <div class="grid" id="submissionsGrid"></div>
+    </div>
   </div>
 
   <script type="module">
-    const btn = document.getElementById("genBtn");
-    const input = document.getElementById("promptInput");
-    const status = document.getElementById("status");
-    const img = document.getElementById("resultImg");
+    import { createRoom, joinRoom, watchRoom, submitPrompt, updateRoom, awardPoint } from "./firebase-sync.js";
 
-    btn.addEventListener("click", async () => {
-      const promptText = input.value.trim();
-      if (!promptText) return;
-      btn.disabled = true;
-      status.textContent = "Generating image...";
-      img.style.display = "none";
+    const playerId = localStorage.getItem("pp64_pid") || ("p_" + Math.random().toString(36).slice(2, 9));
+    localStorage.setItem("pp64_pid", playerId);
 
-      try {
-        const res = await fetch("/api/generate-image", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: promptText, aspectRatio: "1:1" })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Generation failed");
-        img.src = data.imageUrl;
-        img.style.display = "block";
-        status.textContent = "Success!";
-      } catch (err) {
-        status.textContent = "Error: " + err.message;
-      } finally {
-        btn.disabled = false;
+    let currentCode = null;
+    let isHost = false;
+    let latestRoom = null;
+    let myVoteRound = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    async function genImage(prompt) {
+      const res = await fetch("/api/generate-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt, aspectRatio: "1:1" })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Image generation failed");
+      return data.imageUrl;
+    }
+
+    function enterRoom(code, host) {
+      currentCode = code;
+      isHost = host;
+      $("roleScreen").style.display = "none";
+      $("roomScreen").style.display = "block";
+      $("hostControls").style.display = host ? "flex" : "none";
+      $("roomBadge").innerHTML = `Room <span class="code">${code}</span>`;
+
+      watchRoom(code, (room) => {
+        if (!room) return;
+        latestRoom = room;
+        $("roundNum").textContent = room.round || 1;
+        $("maxRounds").textContent = room.maxRounds || 5;
+        $("phaseLabel").textContent = room.phase || "lobby";
+
+        const players = Object.entries(room.players || {});
+        $("playersList").innerHTML = players
+          .map(([id, p]) => `<span class="pill">${p.name || id}: ${p.score || 0}</span>`)
+          .join("");
+
+        if (room.targetImageUrl) {
+          $("targetBox").style.display = "block";
+          $("targetImg").src = room.targetImageUrl;
+        }
+
+        const roundKey = `r${room.round || 1}`;
+        const subs = Object.entries((room.submissions && room.submissions[roundKey]) || {});
+        const grid = $("submissionsGrid");
+        grid.innerHTML = "";
+
+        for (const [pid, sub] of subs) {
+          const pName = room.players?.[pid]?.name || pid;
+          const canVote = room.phase === "voting" && pid !== playerId && myVoteRound !== room.round;
+          const card = document.createElement("div");
+          card.className = "tile";
+          card.innerHTML = `
+            <img src="${sub.imageUrl}" alt="Submission" />
+            <div style="margin-top:.5rem;"><strong>${room.phase === "results" ? pName : "Mystery Entry"}</strong></div>
+            <div class="muted">${room.phase === "results" ? (sub.prompt || "") : ""}</div>
+            ${canVote ? `<button style="margin-top:.5rem;width:100%;" data-pid="${pid}">Vote</button>` : ""}
+          `;
+          const voteBtn = card.querySelector("button[data-pid]");
+          if (voteBtn) {
+            voteBtn.onclick = async () => {
+              myVoteRound = room.round;
+              const curScore = room.players?.[pid]?.score || 0;
+              await awardPoint(currentCode, pid, curScore);
+              $("status").textContent = "Vote locked in!";
+            };
+          }
+          grid.appendChild(card);
+        }
+      });
+    }
+
+    $("hostBtn").onclick = async () => {
+      $("status").textContent = "Creating room...";
+      const code = await createRoom($("modeSelect").value, 5);
+      enterRoom(code, true);
+      $("status").textContent = "Share the 4-letter code with players.";
+    };
+
+    $("joinBtn").onclick = async () => {
+      const name = $("playerName").value.trim() || "Player";
+      const code = $("roomInput").value.trim().toUpperCase();
+      if (!code) return alert("Enter a room code.");
+      $("status").textContent = "Joining...";
+      const joined = await joinRoom(code, playerId, name);
+      enterRoom(joined, false);
+      $("status").textContent = `Joined ${joined}`;
+    };
+
+    $("startRoundBtn").onclick = async () => {
+      if (!latestRoom) return;
+      const nextRound = latestRoom.phase === "lobby" ? 1 : Math.min((latestRoom.round || 1) + 1, latestRoom.maxRounds || 5);
+      let patch = { round: nextRound, phase: "prompt_entry" };
+      if (latestRoom.mode === "painter") {
+        $("status").textContent = "Generating target image...";
+        const subjects = ["a raccoon heist in a museum", "cyberpunk ramen stall in rain", "medieval cat wizard", "disco astronaut on Mars"];
+        const targetPrompt = subjects[(nextRound - 1) % subjects.length];
+        patch.targetPrompt = targetPrompt;
+        patch.targetImageUrl = await genImage(targetPrompt);
       }
-    });
+      await updateRoom(currentCode, patch);
+      $("status").textContent = `Round ${nextRound} live!`;
+    };
+
+    $("toVotingBtn").onclick = () => updateRoom(currentCode, { phase: "voting" });
+    $("toResultsBtn").onclick = () => updateRoom(currentCode, { phase: "results" });
+
+    $("submitBtn").onclick = async () => {
+      if (!currentCode || !latestRoom) return;
+      const prompt = $("promptInput").value.trim();
+      if (!prompt) return;
+      $("submitBtn").disabled = true;
+      $("status").textContent = "Generating your image...";
+      try {
+        const imageUrl = await genImage(prompt);
+        await submitPrompt(currentCode, latestRoom.round || 1, playerId, prompt, imageUrl);
+        $("status").textContent = "Submitted! Waiting for voting.";
+      } catch (e) {
+        $("status").textContent = "Error: " + e.message;
+      } finally {
+        $("submitBtn").disabled = false;
+      }
+    };
   </script>
 </body>
 </html>
