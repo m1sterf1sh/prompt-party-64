@@ -152,7 +152,7 @@
     <h1 style="font-size:1.9rem; color:var(--gold); text-shadow:2px 2px 0 #7a3e00; margin-bottom:6px;">
       HOST OR JOIN A ROOM
     </h1>
-    <p class="muted">Host on a TV/laptop and share the 4-letter code for phones, or run a solo bot test.</p>
+    <p class="muted">Set your name for Hosting or Joining on TV/laptop or phones, or run a solo bot test.</p>
 
     <div class="mode-cards">
       <div class="mode-card" id="cardClassic" data-mode="classic">
@@ -166,8 +166,8 @@
     </div>
 
     <div class="row" style="margin-bottom:10px;">
-      <input id="nameInput" placeholder="Your name (e.g., Kevin)" maxlength="14" style="max-width:240px;" />
-      <input id="codeInput" placeholder="4-letter code" maxlength="6" style="max-width:170px; text-transform:uppercase;" />
+      <input id="nameInput" placeholder="Host or player name (e.g., Kevin)" maxlength="14" style="max-width:260px;" />
+      <input id="codeInput" placeholder="4-letter code (join only)" maxlength="6" style="max-width:190px; text-transform:uppercase;" />
     </div>
 
     <div class="row">
@@ -225,6 +225,8 @@
   const playerId = localStorage.getItem("pp64_pid") || ("p_" + Math.random().toString(36).slice(2, 9));
   localStorage.setItem("pp64_pid", playerId);
 
+  const NAME_STORAGE_KEY = "pp64_player_name";
+
   const state = {
     mode: "painter",
     roomCode: null,
@@ -236,6 +238,7 @@
     timer: 0,
     interval: null,
     secretPrompt: "",
+    styleAnchor: "",
     targetImageUrl: "",
     lastError: "",
     genProgress: "",
@@ -246,10 +249,44 @@
     painterPick: null,
     tiedIds: [],
     isTiebreaker: false,
-    unsubscribe: null
+    unsubscribe: null,
+    autoGenRound: null,
+    generatingGallery: false
   };
 
   const $ = (id) => document.getElementById(id);
+
+  // Restore saved host/player name on load
+  const savedName = localStorage.getItem(NAME_STORAGE_KEY) || "";
+  if (savedName) $("nameInput").value = savedName;
+  $("nameInput").addEventListener("input", () => {
+    localStorage.setItem(NAME_STORAGE_KEY, $("nameInput").value);
+  });
+
+  function draftKey(role) {
+    return `pp64_draft_${state.roomCode || "local"}_r${state.round}_${role}`;
+  }
+  function loadDraft(role) {
+    return localStorage.getItem(draftKey(role)) || "";
+  }
+  function saveDraft(role, val) {
+    localStorage.setItem(draftKey(role), val);
+  }
+  function clearDraft(role) {
+    localStorage.removeItem(draftKey(role));
+  }
+
+  function deriveStyleAnchor(prompt) {
+    const parts = (prompt || "").split(",").map(s => s.trim()).filter(Boolean);
+    return parts.slice(1).join(", ") || "consistent lighting, cohesive composition, crisp detail";
+  }
+
+  function buildConsistentPrompt(prompt, isTarget = false) {
+    const clean = (prompt || "").trim();
+    if (isTarget || !state.styleAnchor) return clean;
+    if (clean.toLowerCase().includes(state.styleAnchor.toLowerCase().slice(0, 18))) return clean;
+    return `${clean}, ${state.styleAnchor}`;
+  }
 
   async function compressDataUrl(dataUrl, maxWidth = 640, quality = 0.72) {
     if (!dataUrl || !dataUrl.startsWith("data:image/")) return dataUrl;
@@ -346,6 +383,15 @@
     render();
   }
 
+  function getExpectedGuesserCount() {
+    const painter = getPainter();
+    const players = getOrderedPlayers();
+    if (state.isTiebreaker) return state.tiedIds.length;
+    const humanOrAll = players.filter(p => !p.isBot);
+    const pool = humanOrAll.length > 0 ? humanOrAll : players;
+    return Math.max(0, pool.length - (painter ? 1 : 0));
+  }
+
   async function attachWatch(code) {
     const { watchRoom } = await getFirebase();
     return watchRoom(code, (room) => {
@@ -355,6 +401,7 @@
       state.maxRounds = room.maxRounds || 5;
       state.phase = room.phase || "lobby";
       state.secretPrompt = room.targetPrompt || "";
+      state.styleAnchor = deriveStyleAnchor(state.secretPrompt);
       state.targetImageUrl = room.targetImageUrl || "";
       state.players = room.players || {};
       state.submissions = (room.submissions && room.submissions["r" + state.round]) || {};
@@ -362,6 +409,21 @@
       state.painterPick = room.painterPick || null;
       $("modeBadge").textContent = "MODE: " + state.mode.toUpperCase();
       render();
+
+      // Auto-advance to voting once all expected guessers have submitted
+      const expected = getExpectedGuesserCount();
+      const submitted = Object.keys(state.submissions).length;
+      if (
+        state.isHost &&
+        state.phase === "prompt" &&
+        !state.generatingGallery &&
+        state.autoGenRound !== state.round &&
+        expected > 0 &&
+        submitted >= expected
+      ) {
+        state.autoGenRound = state.round;
+        generateGallery();
+      }
     });
   }
 
@@ -369,7 +431,8 @@
     $("lobbyStatus").textContent = "Connecting to Firebase...";
     try {
       const { createRoom, joinRoom } = await getFirebase();
-      const name = ($("nameInput").value || "Host").trim();
+      const name = ($("nameInput").value || "Host").trim() || "Host";
+      localStorage.setItem(NAME_STORAGE_KEY, name);
       const code = await createRoom(state.mode, state.maxRounds);
       await joinRoom(code, playerId, name);
       enterGameUI(code, true, false);
@@ -381,9 +444,10 @@
   };
 
   $("joinRoomBtn").onclick = async () => {
-    const name = ($("nameInput").value || "Player").trim();
+    const name = ($("nameInput").value || "Player").trim() || "Player";
     const code = ($("codeInput").value || "").trim().toUpperCase();
     if (!code) { $("lobbyStatus").textContent = "Enter a 4-letter room code."; return; }
+    localStorage.setItem(NAME_STORAGE_KEY, name);
     $("lobbyStatus").textContent = "Joining room...";
     try {
       const { joinRoom } = await getFirebase();
@@ -397,7 +461,8 @@
   };
 
   $("botTestBtn").onclick = () => {
-    const name = ($("nameInput").value || "You").trim();
+    const name = ($("nameInput").value || "You").trim() || "You";
+    localStorage.setItem(NAME_STORAGE_KEY, name);
     state.players = {
       [playerId]: { name, score: 0, isBot: false },
       b1: { name: BOT_NAMES[0], score: 0, isBot: true },
@@ -419,6 +484,8 @@
     state.round = roundNum;
     state.myVoteRound = null;
     state.painterPick = null;
+    state.autoGenRound = null;
+    state.generatingGallery = false;
     state.submissions = {};
     state.votes = {};
     state.lastError = "";
@@ -437,13 +504,14 @@
   async function handleTargetPrompt(promptText) {
     clearInterval(state.interval);
     state.secretPrompt = promptText;
+    state.styleAnchor = deriveStyleAnchor(promptText);
     state.lastError = "";
     state.genProgress = "Painting target image...";
     state.phase = "generating_target";
     await syncPatch({ phase: "generating_target", targetPrompt: promptText });
     render();
     try {
-      const url = await generateImage(promptText);
+      const url = await generateImage(buildConsistentPrompt(promptText, true));
       state.targetImageUrl = url;
       state.phase = "reveal";
       await syncPatch({ phase: "reveal", targetImageUrl: url });
@@ -459,8 +527,8 @@
     clearInterval(state.interval);
     state.phase = "prompt";
     await syncPatch({ phase: "prompt" });
-    startTimer(90, generateGallery);
     render();
+    startTimer(90, generateGallery);
   }
 
   async function generateSingleSubmission(pid) {
@@ -468,7 +536,8 @@
     if (!sub) return;
     sub.failed = false;
     try {
-      sub.imageUrl = await generateImage(sub.prompt);
+      const finalPrompt = buildConsistentPrompt(sub.prompt, false);
+      sub.imageUrl = await generateImage(finalPrompt);
       if (!state.botMode && state.roomCode) {
         const { submitPrompt } = await getFirebase();
         await submitPrompt(state.roomCode, state.round, pid, sub.prompt, sub.imageUrl);
@@ -479,6 +548,8 @@
   }
 
   async function generateGallery() {
+    if (state.generatingGallery) return;
+    state.generatingGallery = true;
     clearInterval(state.interval);
     const painter = getPainter();
     const core = (state.secretPrompt || "surreal scene").split(",")[0];
@@ -486,8 +557,9 @@
     if (state.botMode) {
       getOrderedPlayers().forEach((p, i) => {
         if (p.isBot && (!painter || p.id !== painter.id) && !state.submissions[p.id]) {
+          const styleHint = state.styleAnchor || BOT_STYLES[(i + state.round) % BOT_STYLES.length];
           state.submissions[p.id] = {
-            prompt: `${core}, ${BOT_STYLES[(i + state.round) % BOT_STYLES.length]}`,
+            prompt: `${core}, ${styleHint}`,
             imageUrl: "",
             failed: false
           };
@@ -512,6 +584,7 @@
       if (el) el.textContent = state.genProgress;
     });
 
+    state.generatingGallery = false;
     state.phase = "vote";
     await syncPatch({ phase: "vote" });
     startTimer(30, finishRoundScoring);
@@ -559,6 +632,10 @@
   }
 
   function render() {
+    // Do not wipe out an active textarea while the user is typing
+    const activeEl = document.activeElement;
+    if (activeEl && activeEl.tagName === "TEXTAREA") return;
+
     renderScoreboard();
     const painter = getPainter();
     const me = state.players[playerId];
@@ -592,8 +669,16 @@
       phone.innerHTML = isPainter
         ? `<div><h3>Secret Target Prompt</h3><p class="muted" style="margin-bottom:8px;">Describe a scene &amp; style for others to recreate.</p><textarea id="painterInput" placeholder="Describe any scene & style..."></textarea></div><button class="btn green full" id="sendPainterBtn">Generate Secret Image</button>`
         : `<div><h3>Waiting for Painter</h3><p class="muted" style="margin-top:8px;">${painter?.name} is picking the image.</p></div>`;
+      if ($("painterInput")) {
+        $("painterInput").value = loadDraft("painter");
+        $("painterInput").addEventListener("input", () => saveDraft("painter", $("painterInput").value));
+      }
       if ($("sendPainterBtn")) {
-        $("sendPainterBtn").onclick = () => handleTargetPrompt(($("painterInput").value || "").trim() || CLASSIC_SCENES[0]);
+        $("sendPainterBtn").onclick = () => {
+          const val = ($("painterInput")?.value || "").trim() || CLASSIC_SCENES[(state.round - 1) % CLASSIC_SCENES.length];
+          clearDraft("painter");
+          handleTargetPrompt(val);
+        };
       }
       return;
     }
@@ -619,10 +704,10 @@
       const isPainter = painter && painter.id === playerId;
       const alreadySent = Boolean(state.submissions[playerId]);
       const submittedCount = Object.keys(state.submissions).length;
-      const totalGuessers = Math.max(0, getOrderedPlayers().length - (painter ? 1 : 0));
+      const totalGuessers = getExpectedGuesserCount();
       host.innerHTML = `<h2>⌨️ WRITE YOUR PROMPT</h2><div class="timer" id="timerVal">${state.timer}s</div>
         ${state.targetImageUrl ? `<div class="art-frame compact"><img src="${state.targetImageUrl}" alt="Target reference" /></div>` : ""}
-        <p class="cue">Locked in: ${submittedCount} / ${totalGuessers} guessers · Secret prompt hidden</p>
+        <p class="cue">Locked in: ${submittedCount} / ${totalGuessers} guessers · Auto-votes when all lock in</p>
         ${state.isHost ? `<button class="btn dark sm" style="margin-top:10px;" id="genNowBtn">Generate Gallery Now</button>` : ""}`;
       phone.innerHTML = isPainter
         ? `<div><h3>Painter Chill Time</h3><p class="muted" style="margin-top:8px;">Reference is on TV. You'll judge the gallery next.</p></div>`
@@ -630,16 +715,25 @@
           ? `<div><h3>✅ Locked In!</h3><p class="muted" style="margin-top:8px;">Waiting for the remaining guessers...</p></div>`
           : `<div><h3>Recreate the Image</h3><p class="muted" style="margin-bottom:8px;">Reference stays visible on the TV.</p><textarea id="guesserInput" placeholder="Write your prompt..."></textarea></div><button class="btn green full" id="sendGuessBtn">Submit Prompt</button>`;
       if ($("genNowBtn")) $("genNowBtn").onclick = generateGallery;
+      if ($("guesserInput")) {
+        $("guesserInput").value = loadDraft("guesser");
+        $("guesserInput").addEventListener("input", () => saveDraft("guesser", $("guesserInput").value));
+      }
       if ($("sendGuessBtn")) {
         $("sendGuessBtn").onclick = async () => {
-          const text = ($("guesserInput").value || "").trim();
+          const text = ($("guesserInput")?.value || "").trim();
           if (!text) return;
+          clearDraft("guesser");
           state.submissions[playerId] = { prompt: text, imageUrl: "", failed: false };
           if (!state.botMode && state.roomCode) {
             const { submitPrompt } = await getFirebase();
             await submitPrompt(state.roomCode, state.round, playerId, text, "");
           }
-          render();
+          if (state.botMode) {
+            generateGallery();
+          } else {
+            render();
+          }
         };
       }
       return;
