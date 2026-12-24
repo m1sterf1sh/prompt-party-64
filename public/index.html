@@ -140,7 +140,7 @@
     <div class="row">
       <span class="pill cyan" id="roomBadge">ROOM: —</span>
       <span class="pill gold" id="modeBadge">MODE: PAINTER</span>
-      <span class="pill green" id="syncBadge">FIREBASE LIVE</span>
+      <span class="pill green" id="syncBadge">READY</span>
       <button class="btn dark sm" id="menuBtn">🏠 Menu</button>
     </div>
   </header>
@@ -200,7 +200,12 @@
 </div>
 
 <script type="module">
-  import { createRoom, joinRoom, watchRoom, submitPrompt, updateRoom, awardPoint } from "./firebase-sync.js";
+  // Lazy-load Firebase so buttons always work even if firebase-sync.js has an error
+  let fb = null;
+  async function getFirebase() {
+    if (!fb) fb = await import("./firebase-sync.js");
+    return fb;
+  }
 
   const CLASSIC_SCENES = [
     "Photorealistic cinematic shot of an astronaut sitting on a Martian rock eating steaming ramen with chopsticks",
@@ -281,6 +286,7 @@
 
   async function syncPatch(patch) {
     if (state.botMode || !state.roomCode) return;
+    const { updateRoom } = await getFirebase();
     await updateRoom(state.roomCode, patch);
   }
 
@@ -309,34 +315,44 @@
   }
 
   $("hostRoomBtn").onclick = async () => {
-    const name = ($("nameInput").value || "Host").trim();
-    const code = await createRoom(state.mode, state.maxRounds);
-    await joinRoom(code, playerId, name);
-    enterGameUI(code, true, false);
-    state.unsubscribe = watchRoom(code, (room) => {
-      if (!room) return;
-      state.mode = room.mode || state.mode;
-      state.round = room.round || 1;
-      state.maxRounds = room.maxRounds || 5;
-      state.phase = room.phase || "lobby";
-      state.secretPrompt = room.targetPrompt || "";
-      state.targetImageUrl = room.targetImageUrl || "";
-      state.players = room.players || {};
-      state.submissions = (room.submissions && room.submissions["r" + state.round]) || {};
-      state.votes = (room.votes && room.votes["r" + state.round]) || {};
-      state.painterPick = room.painterPick || null;
-      $("modeBadge").textContent = "MODE: " + state.mode.toUpperCase();
-      render();
-    });
+    $("lobbyStatus").textContent = "Connecting to Firebase...";
+    try {
+      const { createRoom, joinRoom, watchRoom } = await getFirebase();
+      const name = ($("nameInput").value || "Host").trim();
+      const code = await createRoom(state.mode, state.maxRounds);
+      await joinRoom(code, playerId, name);
+      enterGameUI(code, true, false);
+      $("lobbyStatus").textContent = "";
+      state.unsubscribe = watchRoom(code, (room) => {
+        if (!room) return;
+        state.mode = room.mode || state.mode;
+        state.round = room.round || 1;
+        state.maxRounds = room.maxRounds || 5;
+        state.phase = room.phase || "lobby";
+        state.secretPrompt = room.targetPrompt || "";
+        state.targetImageUrl = room.targetImageUrl || "";
+        state.players = room.players || {};
+        state.submissions = (room.submissions && room.submissions["r" + state.round]) || {};
+        state.votes = (room.votes && room.votes["r" + state.round]) || {};
+        state.painterPick = room.painterPick || null;
+        $("modeBadge").textContent = "MODE: " + state.mode.toUpperCase();
+        render();
+      });
+    } catch (e) {
+      $("lobbyStatus").textContent = "Firebase error: " + e.message;
+    }
   };
 
   $("joinRoomBtn").onclick = async () => {
     const name = ($("nameInput").value || "Player").trim();
     const code = ($("codeInput").value || "").trim().toUpperCase();
     if (!code) { $("lobbyStatus").textContent = "Enter a 4-letter room code."; return; }
+    $("lobbyStatus").textContent = "Joining room...";
     try {
+      const { joinRoom, watchRoom } = await getFirebase();
       const joined = await joinRoom(code, playerId, name);
       enterGameUI(joined, false, false);
+      $("lobbyStatus").textContent = "";
       state.unsubscribe = watchRoom(joined, (room) => {
         if (!room) return;
         state.mode = room.mode || state.mode;
@@ -353,7 +369,7 @@
         render();
       });
     } catch (e) {
-      $("lobbyStatus").textContent = e.message;
+      $("lobbyStatus").textContent = "Firebase error: " + e.message;
     }
   };
 
@@ -432,7 +448,7 @@
       getOrderedPlayers().forEach((p, i) => {
         if (p.isBot && (!painter || p.id !== painter.id) && !state.submissions[p.id]) {
           state.submissions[p.id] = {
-            prompt: `${core},${BOT_STYLES[(i + state.round) % BOT_STYLES.length]}`,
+            prompt: `${core}, ${BOT_STYLES[(i + state.round) % BOT_STYLES.length]}`,
             imageUrl: "",
             failed: false
           };
@@ -450,6 +466,7 @@
       try {
         sub.imageUrl = await generateImage(sub.prompt);
         if (!state.botMode && state.roomCode) {
+          const { submitPrompt } = await getFirebase();
           await submitPrompt(state.roomCode, state.round, pid, sub.prompt, sub.imageUrl);
         }
       } catch {
@@ -486,6 +503,7 @@
       const nextScore = (state.players[id].score || 0) + pts;
       state.players[id].score = nextScore;
       if (!state.botMode && state.roomCode) {
+        const { awardPoint } = await getFirebase();
         await awardPoint(state.roomCode, id, nextScore - pts);
       }
     }
@@ -498,5 +516,145 @@
   function renderScoreboard() {
     const rows = getOrderedPlayers().sort((a, b) => (b.score || 0) - (a.score || 0));
     $("scoreboard").innerHTML = rows.map((p, i) =>
-      `<div class="score-row"><span>#${i + 1} ${p.name}${p.id === playerId ? " (You)" : ""}</span><span class="pill gold">${p.score \vert{}\vert{} 0} PTS</span></div>` ).join(""); }  function render() { renderScoreboard(); const painter = getPainter(); const me = state.players[playerId]; $("phoneNameBadge").textContent = "📱 " + (me?.name \vert{}\vert{} "YOU"); $("roundLabel").textContent = state.isTiebreaker ? "⚡ TIEBREAKER" : `ROUND ${state.round} / ${state.maxRounds}`; $("phaseLabel").textContent = state.phase.replace("_", " ").toUpperCase();  if (painter) { $("painterBadge").classList.remove("hidden"); $("painterBadge").textContent = "🎨 PAINTER: " + painter.name; $("phoneRoleLabel").textContent = painter.id === playerId ? "PAINTER (JUDGE)" : "GUESSER"; } else { $("painterBadge").classList.add("hidden"); $("phoneRoleLabel").textContent = "PLAYER"; }  const host = $("hostStage"); const phone = $("phoneStage");  if (state.phase === "lobby") { host.innerHTML = `<h2>ROOM ${state.roomCode}</h2><p class="muted" style="margin:8px 0;">Share this code with phones. Players joined: ${getOrderedPlayers().length}</p>${state.isHost ? `<button class="btn green" id="startGameBtn">Start Round 1</button>` : `<p class="muted">Waiting for host to start...</p>`}`;
-      phone.innerHTML = `<div><h3>In Lobby</h3><p class="muted" style="margin-top:8px
+      `<div class="score-row"><span>#${i + 1} ${p.name}${p.id === playerId ? " (You)" : ""}</span><span class="pill gold">${p.score || 0} PTS</span></div>`
+    ).join("");
+  }
+
+  function render() {
+    renderScoreboard();
+    const painter = getPainter();
+    const me = state.players[playerId];
+    $("phoneNameBadge").textContent = "📱 " + (me?.name || "YOU");
+    $("roundLabel").textContent = state.isTiebreaker ? "⚡ TIEBREAKER" : `ROUND ${state.round} / ${state.maxRounds}`;
+    $("phaseLabel").textContent = state.phase.replace("_", " ").toUpperCase();
+
+    if (painter) {
+      $("painterBadge").classList.remove("hidden");
+      $("painterBadge").textContent = "🎨 PAINTER: " + painter.name;
+      $("phoneRoleLabel").textContent = painter.id === playerId ? "PAINTER (JUDGE)" : "GUESSER";
+    } else {
+      $("painterBadge").classList.add("hidden");
+      $("phoneRoleLabel").textContent = "PLAYER";
+    }
+
+    const host = $("hostStage");
+    const phone = $("phoneStage");
+
+    if (state.phase === "lobby") {
+      host.innerHTML = `<h2>ROOM ${state.roomCode}</h2><p class="muted" style="margin:8px 0;">Share this code with phones. Players joined: ${getOrderedPlayers().length}</p>
+        ${state.isHost ? `<button class="btn green" id="startGameBtn">Start Round 1</button>` : `<p class="muted">Waiting for host to start...</p>`}`;
+      phone.innerHTML = `<div><h3>In Lobby</h3><p class="muted" style="margin-top:8px;">Eyes on the TV/laptop screen.</p></div>`;
+      if ($("startGameBtn")) $("startGameBtn").onclick = () => beginRound(1);
+      return;
+    }
+
+    if (state.phase === "painter_prompt") {
+      const isPainter = painter && painter.id === playerId;
+      host.innerHTML = `<h2>🎨 ${painter?.name || "Painter"} Writing Secret Prompt</h2><div class="timer" id="timerVal">${state.timer}s</div><div class="secret-badge">🔒 HIDDEN UNTIL RESULTS</div>`;
+      phone.innerHTML = isPainter
+        ? `<div><h3>Secret Target Prompt</h3><textarea id="painterInput" placeholder="Describe any scene & style..."></textarea></div><button class="btn green full" id="sendPainterBtn">Generate Secret Image</button>`
+        : `<div><h3>Waiting for Painter</h3><p class="muted" style="margin-top:8px;">${painter?.name} is picking the image.</p></div>`;
+      if ($("sendPainterBtn")) {
+        $("sendPainterBtn").onclick = () => handleTargetPrompt(($("painterInput").value || "").trim() || CLASSIC_SCENES[0]);
+      }
+      return;
+    }
+
+    if (state.phase === "generating_target" || state.phase === "generating_subs") {
+      host.innerHTML = state.lastError
+        ? `<div class="error-box">${state.lastError}</div><button class="btn gold" id="retryBtn">Retry</button>`
+        : `<h2>✨ GEMINI GENERATING...</h2><div class="spinner"></div>`;
+      phone.innerHTML = `<div><h3>Painting...</h3><p class="muted" style="margin-top:8px;">Hang tight while images render.</p></div>`;
+      if ($("retryBtn")) $("retryBtn").onclick = () => handleTargetPrompt(state.secretPrompt);
+      return;
+    }
+
+    if (state.phase === "reveal") {
+      host.innerHTML = `<h2>👀 MEMORIZE THIS IMAGE</h2><div class="timer" id="timerVal">${state.timer}s</div><div class="art-frame"><img src="${state.targetImageUrl}" alt="Target" /></div>
+        ${state.isHost ? `<button class="btn cyan sm" id="skipRevealBtn">Start Prompting →</button>` : ""}`;
+      phone.innerHTML = `<div><h3>Look at the Host Screen</h3><p class="muted" style="margin-top:8px;">Memorize details, lighting, and style.</p></div>`;
+      if ($("skipRevealBtn")) $("skipRevealBtn").onclick = startPromptEntry;
+      return;
+    }
+
+    if (state.phase === "prompt") {
+      const isPainter = painter && painter.id === playerId;
+      const alreadySent = Boolean(state.submissions[playerId]);
+      host.innerHTML = `<h2>⌨️ WRITE YOUR PROMPT</h2><div class="timer" id="timerVal">${state.timer}s</div><p class="muted">Submissions: ${Object.keys(state.submissions).length}</p>
+        ${state.isHost ? `<button class="btn dark sm" style="margin-top:10px;" id="genNowBtn">Generate Gallery Now</button>` : ""}`;
+      phone.innerHTML = isPainter
+        ? `<div><h3>Painter Chill Time</h3><p class="muted" style="margin-top:8px;">You'll judge the gallery next.</p></div>`
+        : alreadySent
+          ? `<div><h3>✅ Locked In!</h3><p class="muted" style="margin-top:8px;">Waiting for others...</p></div>`
+          : `<div><h3>Recreate the Image</h3><textarea id="guesserInput" placeholder="Write your prompt..."></textarea></div><button class="btn green full" id="sendGuessBtn">Submit Prompt</button>`;
+      if ($("genNowBtn")) $("genNowBtn").onclick = generateGallery;
+      if ($("sendGuessBtn")) {
+        $("sendGuessBtn").onclick = async () => {
+          const text = ($("guesserInput").value || "").trim();
+          if (!text) return;
+          state.submissions[playerId] = { prompt: text, imageUrl: "", failed: false };
+          if (!state.botMode && state.roomCode) {
+            const { submitPrompt } = await getFirebase();
+            await submitPrompt(state.roomCode, state.round, playerId, text, "");
+          }
+          render();
+        };
+      }
+      return;
+    }
+
+    if (state.phase === "vote") {
+      const isPainter = painter && painter.id === playerId;
+      const canVoteHere = state.mode === "painter" ? isPainter : (state.myVoteRound !== state.round);
+      const entries = Object.entries(state.submissions);
+
+      host.innerHTML = `<h2>🗳️ ${state.mode === "painter" ? "PAINTER JUDGES" : "VOTE FOR BEST MATCH"}</h2><div class="timer" id="timerVal">${state.timer}s</div>
+        <div class="gallery">${entries.map(([pid, sub]) =>
+          `<div class="card"><div class="mini-art">${sub.imageUrl ? `<img src="${sub.imageUrl}" alt="Entry" />` : `<div class="muted" style="padding:24px;">Failed</div>`}</div><div class="muted" style="margin-top:6px;">Mystery Entry</div></div>`
+        ).join("")}</div>`;
+
+      phone.innerHTML = canVoteHere
+        ? `<div><h3>${state.mode === "painter" ? "Pick 1 Winner (+1 PT)" : "Cast 1 Anonymous Vote"}</h3>${entries.filter(([pid]) => pid !== playerId).map(([pid, sub]) =>
+            `<button class="btn cyan full sm" style="margin-top:8px;" data-vote="${pid}">${sub.prompt ? sub.prompt.slice(0, 48) : pid}</button>`
+          ).join("")}</div>`
+        : `<div><h3>Vote Recorded</h3><p class="muted" style="margin-top:8px;">Waiting for round results...</p></div>`;
+
+      phone.querySelectorAll("[data-vote]").forEach(btn => {
+        btn.onclick = async () => {
+          const targetId = btn.dataset.vote;
+          state.myVoteRound = state.round;
+          state.votes[playerId] = targetId;
+          if (state.mode === "painter") state.painterPick = targetId;
+          if (state.botMode || state.isHost) await finishRoundScoring();
+          else render();
+        };
+      });
+      return;
+    }
+
+    // results or final
+    const entries = Object.entries(state.submissions);
+    host.innerHTML = `<h2>${state.phase === "final" ? "🏆 FINAL STANDINGS" : "📊 ROUND RESULTS"}</h2>
+      ${state.secretPrompt ? `<p class="muted" style="margin:6px 0;">Target Prompt: <strong>${state.secretPrompt}</strong></p>` : ""}
+      <div class="gallery">${entries.map(([pid, sub]) => {
+        const isPick = state.painterPick === pid;
+        return `<div class="card ${isPick ? "winner" : ""}"><div class="mini-art">${sub.imageUrl ? `<img src="${sub.imageUrl}" alt="Entry" />` : ""}</div>
+          <div style="margin-top:6px; font-weight:800;">${state.players[pid]?.name || pid} ${isPick ? "👑" : ""}</div>
+          <div class="muted">${sub.prompt || ""}</div></div>`;
+      }).join("")}</div>
+      ${state.isHost && state.phase !== "final" ? `<button class="btn green" style="margin-top:14px;" id="nextRoundBtn">Next Round →</button>` : ""}`;
+    phone.innerHTML = `<div><h3>${state.phase === "final" ? "Game Over!" : "Round Complete"}</h3><p class="muted" style="margin-top:8px;">Check the scoreboard on the host screen.</p></div>`;
+    if ($("nextRoundBtn")) {
+      $("nextRoundBtn").onclick = () => {
+        if (state.round >= state.maxRounds) {
+          state.phase = "final";
+          render();
+        } else {
+          beginRound(state.round + 1);
+        }
+      };
+    }
+  }
+</script>
+</body>
+</html>
