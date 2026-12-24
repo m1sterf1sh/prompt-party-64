@@ -122,7 +122,11 @@
 
   .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
   .card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px; text-align: left; }
-  .card.winner { background: var(--winner-bg); border-color: var(--winner-border); }
+  .card.winner {
+    background: var(--winner-bg);
+    border: 2.5px solid var(--winner-ink);
+    box-shadow: 0 6px 18px rgba(31, 107, 59, 0.16);
+  }
   .card .mini-art {
     width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
     background: var(--card); border: 1px solid var(--border); margin-bottom: 8px;
@@ -245,7 +249,7 @@
     return fb;
   }
 
-  const CLASSIC_SCENES = [
+  const CLASSIC_PROMPTS = [
     "Photorealistic cinematic shot of an astronaut sitting on a Martian rock eating steaming ramen with chopsticks",
     "Renaissance oil painting portrait of a regal raccoon king wearing crimson velvet and a golden crown",
     "Ultra-detailed macro photograph of a translucent glass frog on a wet rainforest leaf",
@@ -269,8 +273,41 @@
     "Cinematic film still of a lone lighthouse perched on a teacup island in a stormy blue ocean",
     "Crisp product photography of a sneaker designed to look like a vibrant coral reef with tiny ceramic fish",
     "Whimsical paper-cut diorama of a winter village tucked inside an open vintage pocket watch",
-    "High-speed studio photograph of a colorful chameleon catching a rainbow confetti burst in mid-air"
+    "High-speed studio photograph of a colorful chameleon catching a rainbow confetti burst in mid-air",
+    "Oil painting of a Victorian-era cat detective inspecting footprints with a brass magnifying glass in foggy London",
+    "Photorealistic drone shot of a bright yellow school bus parked on a lush floating island in the clouds",
+    "Cozy lo-fi anime illustration of a shiba inu running a late-night ramen stall under string lights",
+    "Macro photograph of a tiny glass terrarium containing a miniature snowy ski slope inside a lightbulb",
+    "Mid-century modern flat illustration of a flamingo riding a vintage mint-green Vespa down a coastal road",
+    "Cinematic wide shot of an ancient stone dragon curled peacefully around a glowing bonsai tree",
+    "3D miniature felt-craft scene of two penguins roasting marshmallows over a tiny glowing campfire",
+    "Editorial food photography of a towering stack of pancakes shaped like a medieval stone castle with syrup moat",
+    "Vintage 1960s Kodachrome photo of a polar bear relaxing in a striped beach chair with sunglasses",
+    "Detailed botanical ink drawing of a mechanical clockwork hummingbird sipping nectar from a brass flower",
+    "Sun-drenched Mediterranean oil painting of a tuxedo cat napping on a stack of terracotta flowerpots",
+    "Stylized 3D Pixar-like render of a nervous octopus trying to juggle six colorful bowling pins",
+    "Atmospheric night photograph of a glowing neon laundromat standing alone in the middle of a quiet desert",
+    "Playful collage art of a giraffe wearing a cozy knitted turtleneck scarf peeking over a city skyline",
+    "Photorealistic macro shot of a tiny surfer riding a curling wave inside a clear glass marble",
+    "Art Deco travel poster of a sleek silver steam train crossing a starry bridge between two crescent moons",
+    "Warm film photography of a capybara soaking in a steaming outdoor hot spring surrounded by floating oranges",
+    "Whimsical watercolor painting of a whale floating gently above a quiet coastal town at dusk",
+    "Crisp studio photograph of a retro 1980s boombox completely overgrown with blooming wildflowers and moss",
+    "Isometric pixel-art-inspired 3D render of a cozy underground badger bookshop lit by warm lanterns",
+    "Dramatic black-and-white street photograph of a pigeon wearing a tiny tailored trench coat in the rain",
+    "Pastel chalk illustration of a sleepy koala hanging from a giant croissant drifting through pink clouds",
+    "Photorealistic architectural shot of a minimalist glass cabin perched on a mossy boulder in a fjord",
+    "Vibrant screenprint poster of a skateboarding grizzly bear carving down a sunlit California boardwalk",
+    "Macro studio photograph of an ornate miniature sailing ship bottled inside a vintage perfume flacon",
+    "Storybook oil painting of a friendly yeti serving hot cocoa from a wooden chalet window in heavy snow"
   ];
+
+  const CLASSIC_LIBRARY = CLASSIC_PROMPTS.map((prompt, idx) => ({
+    id: idx + 1,
+    file: `/classic-library/classic-${String(idx + 1).padStart(2, "0")}.jpg`,
+    prompt
+  }));
+
   const BOT_NAMES = ["PixelBot", "GlitchCat", "Sketchy"];
   const BOT_STYLES = [
     "photorealistic editorial photography, 35mm lens",
@@ -311,6 +348,7 @@
     votes: {},
     myVoteRound: null,
     painterPick: null,
+    winningIds: [],
     tiedIds: [],
     isTiebreaker: false,
     unsubscribe: null,
@@ -367,9 +405,9 @@
   function saveDraft(role, val) { localStorage.setItem(draftKey(role), val); }
   function clearDraft(role) { localStorage.removeItem(draftKey(role)); }
 
-  function getClassicSceneForRound(roundNum) {
+  function getClassicItemForRound(roundNum) {
     if (!state.classicDeck || state.classicDeck.length === 0) {
-      const deck = CLASSIC_SCENES.slice();
+      const deck = CLASSIC_LIBRARY.slice();
       for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -377,6 +415,15 @@
       state.classicDeck = deck;
     }
     return state.classicDeck[(roundNum - 1) % state.classicDeck.length];
+  }
+
+  function checkImageLoads(url) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(true);
+      img.onerror = () => resolve(false);
+      img.src = url;
+    });
   }
 
   function deriveStyleAnchor(prompt) {
@@ -579,6 +626,7 @@
       state.submissions = (room.submissions && room.submissions["r" + state.round]) || {};
       state.votes = (room.votes && room.votes["r" + state.round]) || {};
       state.painterPick = room.painterPick || null;
+      state.winningIds = Array.isArray(room.winningIds) ? room.winningIds : [];
       applyModeBadge(state.mode);
       render();
 
@@ -658,6 +706,7 @@
     state.autoGenRound = null;
     state.generatingGallery = false;
     state.currentFact = "";
+    state.winningIds = [];
     state.voteOrder = [];
     state.voteOrderRound = null;
     $("roomBadge").textContent = "Room —";
@@ -671,6 +720,7 @@
     state.round = roundNum;
     state.myVoteRound = null;
     state.painterPick = null;
+    state.winningIds = [];
     state.autoGenRound = null;
     state.generatingGallery = false;
     state.currentFact = "";
@@ -682,17 +732,42 @@
 
     if (state.mode === "painter" && !state.isTiebreaker) {
       state.phase = "painter_prompt";
-      await syncPatch({ round: roundNum, phase: "painter_prompt", targetPrompt: null, targetImageUrl: null, painterPick: null });
+      await syncPatch({ round: roundNum, phase: "painter_prompt", targetPrompt: null, targetImageUrl: null, painterPick: null, winningIds: [] });
       const activePainter = getPainter();
       if (state.botMode && activePainter?.isBot) {
-        startTimer(3, () => handleTargetPrompt(getClassicSceneForRound(roundNum)));
+        startTimer(3, () => handleTargetPrompt(getClassicItemForRound(roundNum).prompt));
       } else {
-        startTimer(60, () => handleTargetPrompt(getClassicSceneForRound(roundNum)));
+        startTimer(60, () => handleTargetPrompt(getClassicItemForRound(roundNum).prompt));
       }
       render();
     } else {
-      await handleTargetPrompt(getClassicSceneForRound(roundNum));
+      const item = getClassicItemForRound(roundNum);
+      await handleStaticOrGenerateTarget(item);
     }
+  }
+
+  async function handleStaticOrGenerateTarget(item) {
+    const hasStatic = await checkImageLoads(item.file);
+    if (hasStatic) {
+      clearInterval(state.interval);
+      state.secretPrompt = item.prompt;
+      state.styleAnchor = deriveStyleAnchor(item.prompt);
+      state.targetImageUrl = item.file;
+      state.lastError = "";
+      state.phase = "reveal";
+      await syncPatch({
+        round: state.round,
+        phase: "reveal",
+        targetPrompt: item.prompt,
+        targetImageUrl: item.file,
+        painterPick: null,
+        winningIds: []
+      });
+      startTimer(10, startPromptEntry);
+      render();
+      return;
+    }
+    await handleTargetPrompt(item.prompt);
   }
 
   async function handleTargetPrompt(promptText) {
@@ -826,8 +901,17 @@
       }
     }
 
+    const maxPts = Math.max(0, ...Object.values(tally));
+    state.winningIds = maxPts > 0
+      ? Object.entries(tally).filter(([, pts]) => pts === maxPts).map(([id]) => id)
+      : [];
+
     state.phase = "results";
-    await syncPatch({ phase: "results", painterPick: state.painterPick });
+    await syncPatch({
+      phase: "results",
+      painterPick: state.painterPick,
+      winningIds: state.winningIds
+    });
     render();
   }
 
@@ -884,7 +968,7 @@
       }
       if ($("sendPainterBtn")) {
         $("sendPainterBtn").onclick = () => {
-          const val = ($("painterInput")?.value || "").trim() || getClassicSceneForRound(state.round);
+          const val = ($("painterInput")?.value || "").trim() || getClassicItemForRound(state.round).prompt;
           clearDraft("painter");
           handleTargetPrompt(val);
         };
@@ -1053,16 +1137,22 @@
     }
 
     const items = getRandomizedEntries();
+    const voteCounts = {};
+    Object.values(state.votes || {}).forEach((targetId) => {
+      voteCounts[targetId] = (voteCounts[targetId] || 0) + 1;
+    });
+
     host.innerHTML = `<h2>${state.phase === "final" ? "Final standings" : "Round results"}</h2>
       ${state.secretPrompt ? `<p class="cue" style="margin:6px 0;">Original prompt: <strong>${state.secretPrompt}</strong></p>` : ""}
       <div class="gallery">${items.map(({ pid, label, sub }) => {
-        const isPick = state.painterPick === pid;
+        const isWinner = state.winningIds.includes(pid) || state.painterPick === pid;
         const author = state.players[pid]?.name || pid;
-        return `<div class="card ${isPick ? "winner" : ""}">
+        const votesText = state.mode === "classic" ? ` · ${voteCounts[pid] || 0} vote${(voteCounts[pid] || 0) === 1 ? "" : "s"}` : "";
+        return `<div class="card ${isWinner ? "winner" : ""}">
           <div class="mini-art" style="cursor:pointer;" data-result-zoom="${pid}">${sub.imageUrl ? `<img src="${sub.imageUrl}" alt="${label}" />` : ""}</div>
           <div class="row" style="justify-content:space-between; margin-bottom:4px;">
-            <span style="font-weight:800; font-size:0.86rem;">${label} · ${author}</span>
-            ${isPick ? `<span class="pill winner">Winner</span>` : ""}
+            <span style="font-weight:800; font-size:0.86rem;">${label} · ${author}${votesText}</span>
+            ${isWinner ? `<span class="pill winner">★ Winner</span>` : ""}
           </div>
           <div class="muted" style="font-size:0.8rem;">&ldquo;${sub.prompt || "No prompt recorded"}&rdquo;</div>
         </div>`;
