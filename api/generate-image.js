@@ -21,11 +21,25 @@ export async function POST(request) {
       contents: prompt,
       config: {
         responseModalities: ["IMAGE"],
-        imageConfig: { aspectRatio }
+        imageConfig: { aspectRatio },
+        safetySettings: [
+          { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_LOW_AND_ABOVE" },
+          { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_LOW_AND_ABOVE" },
+          { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_LOW_AND_ABOVE" },
+          { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_LOW_AND_ABOVE" }
+        ]
       }
     });
 
-    const parts = response?.candidates?.[0]?.content?.parts || [];
+    const candidate = response?.candidates?.[0];
+    if (candidate?.finishReason === "SAFETY") {
+      return Response.json(
+        { error: "Prompt or image was blocked by safety filters." },
+        { status: 400 }
+      );
+    }
+
+    const parts = candidate?.content?.parts || [];
     const imagePart = parts.find((p) => p.inlineData?.data);
     if (!imagePart) {
       return Response.json({ error: "No image returned by Gemini" }, { status: 502 });
