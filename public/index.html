@@ -220,7 +220,26 @@
     "Renaissance oil painting portrait of a regal raccoon king wearing crimson velvet and a golden crown",
     "Ultra-detailed macro photograph of a translucent glass frog on a wet rainforest leaf",
     "Stop-motion claymation pirate ship sailing across soap bubbles in a vintage clawfoot bathtub",
-    "Cyberpunk night photography of a lone samurai with a glowing umbrella in a rainy Tokyo alley"
+    "Cyberpunk night photography of a lone samurai with a glowing umbrella in a rainy Tokyo alley",
+    "1970s Polaroid photograph of a golden retriever wearing retro ski goggles in a snowy mountain lodge",
+    "Watercolor and ink storybook illustration of a cozy treehouse bakery with tiny chimneys puffing steam",
+    "Editorial studio photograph of a miniature vintage diner built entirely inside a hollowed-out sourdough loaf",
+    "Low-angle wide shot photography of a giant rubber duck floating serenely down a misty Venetian canal at sunrise",
+    "Isometric 3D clay render of a busy rooftop greenhouse on top of a Brooklyn brownstone at golden hour",
+    "Ukiyo-e woodblock print of a massive calico cat surfing a towering ocean wave past a distant volcano",
+    "Vintage travel poster illustration of a hot air balloon festival drifting above floating desert canyons",
+    "Photorealistic wildlife shot of two red pandas playing chess on a mossy boulder in a bamboo forest",
+    "Retro 1950s sci-fi magazine cover painting of a friendly robot walking three dachshunds on the moon",
+    "Macro tilt-shift photograph of a bustling farmer's market staged entirely with LEGO-sized wooden figurines",
+    "Dramatic chiaroscuro oil painting of a grumpy owl wearing brass spectacles reading a leather-bound encyclopedia",
+    "Sunlit architectural photograph of a spiral library carved inside a giant redwood tree trunk",
+    "Pastel gouache painting of a fox and a hedgehog sharing pancakes at a tiny lakeside picnic table",
+    "Documentary-style night photo of a glowing jellyfish aquarium set inside an abandoned subway station platform",
+    "Playful risograph print of a jazz band made of frogs playing saxophone, trumpet, and upright bass in a lily pond",
+    "Cinematic film still of a lone lighthouse perched on a teacup island in a stormy blue ocean",
+    "Crisp product photography of a sneaker designed to look like a vibrant coral reef with tiny ceramic fish",
+    "Whimsical paper-cut diorama of a winter village tucked inside an open vintage pocket watch",
+    "High-speed studio photograph of a colorful chameleon catching a rainbow confetti burst in mid-air"
   ];
   const BOT_NAMES = ["PixelBot", "GlitchCat", "Sketchy"];
   const BOT_STYLES = [
@@ -228,6 +247,11 @@
     "rich oil painting on canvas, expressive brushstrokes",
     "stylized 3D octane render, soft studio lighting",
     "watercolor and ink illustration, vivid atmosphere"
+  ];
+  const FALLBACK_FACTS = [
+    "The first color photograph process demonstrated publicly dates back to the mid-19th century.",
+    "Human eyes can distinguish millions of subtle color variations, especially in greens and yellows.",
+    "Aspect ratios like 16:9 became standard largely to match wide-screen viewing habits."
   ];
 
   const playerId = localStorage.getItem("pp64_pid") || ("p_" + Math.random().toString(36).slice(2, 9));
@@ -250,6 +274,8 @@
     targetImageUrl: "",
     lastError: "",
     genProgress: "",
+    currentFact: "",
+    classicDeck: [],
     players: {},
     submissions: {},
     votes: {},
@@ -274,6 +300,18 @@
   function loadDraft(role) { return localStorage.getItem(draftKey(role)) || ""; }
   function saveDraft(role, val) { localStorage.setItem(draftKey(role), val); }
   function clearDraft(role) { localStorage.removeItem(draftKey(role)); }
+
+  function getClassicSceneForRound(roundNum) {
+    if (!state.classicDeck || state.classicDeck.length === 0) {
+      const deck = CLASSIC_SCENES.slice();
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      state.classicDeck = deck;
+    }
+    return state.classicDeck[(roundNum - 1) % state.classicDeck.length];
+  }
 
   function deriveStyleAnchor(prompt) {
     const parts = (prompt || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -313,6 +351,26 @@
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Image generation failed");
     return compressDataUrl(data.imageUrl);
+  }
+
+  async function fetchFunFact(promptText) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    try {
+      const res = await fetch("/api/generate-fact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: promptText }),
+        signal: controller.signal
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data?.fact || null;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async function mapWithConcurrency(items, limit, worker) {
@@ -517,6 +575,7 @@
     state.phase = "lobby";
     state.autoGenRound = null;
     state.generatingGallery = false;
+    state.currentFact = "";
     state.voteOrder = [];
     state.voteOrderRound = null;
     $("roomBadge").textContent = "Room —";
@@ -531,6 +590,7 @@
     state.painterPick = null;
     state.autoGenRound = null;
     state.generatingGallery = false;
+    state.currentFact = "";
     state.voteOrder = [];
     state.voteOrderRound = null;
     state.submissions = {};
@@ -540,11 +600,10 @@
     if (state.mode === "painter" && !state.isTiebreaker) {
       state.phase = "painter_prompt";
       await syncPatch({ round: roundNum, phase: "painter_prompt", targetPrompt: null, targetImageUrl: null, painterPick: null });
-      startTimer(60, () => handleTargetPrompt(CLASSIC_SCENES[(roundNum - 1) % CLASSIC_SCENES.length]));
+      startTimer(60, () => handleTargetPrompt(getClassicSceneForRound(roundNum)));
       render();
     } else {
-      const scene = CLASSIC_SCENES[(roundNum - 1) % CLASSIC_SCENES.length];
-      await handleTargetPrompt(scene);
+      await handleTargetPrompt(getClassicSceneForRound(roundNum));
     }
   }
 
@@ -553,6 +612,7 @@
     state.secretPrompt = promptText;
     state.styleAnchor = deriveStyleAnchor(promptText);
     state.lastError = "";
+    state.currentFact = "";
     state.genProgress = "Painting the target image...";
     state.phase = "generating_target";
     await syncPatch({ phase: "generating_target", targetPrompt: promptText });
@@ -610,11 +670,19 @@
     }
 
     state.phase = "generating_subs";
+    state.currentFact = FALLBACK_FACTS[Math.floor(Math.random() * FALLBACK_FACTS.length)];
     await syncPatch({ phase: "generating_subs" });
     const ids = Object.keys(state.submissions);
     let done = 0;
     state.genProgress = `Generating 0 of ${ids.length} images...`;
     render();
+
+    fetchFunFact(state.secretPrompt).then((fact) => {
+      if (!fact || state.phase !== "generating_subs") return;
+      state.currentFact = fact;
+      const el = $("factRotatorEl");
+      if (el) el.textContent = `Did you know? ${fact}`;
+    });
 
     await mapWithConcurrency(ids, 3, async (pid) => {
       if (!state.submissions[pid]?.imageUrl) await generateSingleSubmission(pid);
@@ -717,7 +785,7 @@
       }
       if ($("sendPainterBtn")) {
         $("sendPainterBtn").onclick = () => {
-          const val = ($("painterInput")?.value || "").trim() || CLASSIC_SCENES[(state.round - 1) % CLASSIC_SCENES.length];
+          const val = ($("painterInput")?.value || "").trim() || getClassicSceneForRound(state.round);
           clearDraft("painter");
           handleTargetPrompt(val);
         };
@@ -728,7 +796,12 @@
     if (state.phase === "generating_target" || state.phase === "generating_subs") {
       host.innerHTML = state.lastError
         ? `<div class="error-box">${state.lastError}</div><button class="btn" id="retryBtn">Try again</button>`
-        : `<h2>Creating artwork...</h2><div class="spinner"></div><p class="cue" id="genProgressEl">${state.genProgress || "Just a moment..."}</p>`;
+        : `<h2>Creating artwork...</h2>
+           <div class="spinner"></div>
+           <p class="cue" id="genProgressEl">${state.genProgress || "Just a moment..."}</p>
+           ${state.phase === "generating_subs" && state.currentFact
+             ? `<p class="muted" id="factRotatorEl" style="margin-top:12px; max-width:520px; margin-inline:auto;">Did you know? ${state.currentFact}</p>`
+             : ""}`;
       phone.innerHTML = `<div><h3>Generating</h3><p class="muted" style="margin-top:6px;">Hold tight while images are being created.</p></div>`;
       if ($("retryBtn")) $("retryBtn").onclick = () => handleTargetPrompt(state.secretPrompt);
       return;
