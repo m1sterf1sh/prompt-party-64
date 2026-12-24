@@ -3,41 +3,70 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PROMPT PARTY 64</title>
+<title>PROMPT PARTY 64 — Live AI</title>
 <style>
   :root {
-    --bg: #121024;
-    --panel: #1f1b3d;
-    --panel-2: #2b2554;
-    --bevel-light: #5c539e;
-    --bevel-dark: #0a0814;
-    --gold: #ffcf40;
-    --gold-dark: #b8860b;
-    --cyan: #38e8ff;
-    --pink: #ff5ca8;
-    --green: #42f595;
+    --bg: #110e24;
+    --bg2: #1e1842;
+    --panel: #1f1b3f;
+    --panel-2: #2c2659;
+    --bevel-light: #6d63b8;
+    --bevel-dark: #090714;
+    --gold: #ffd43b;
+    --gold-dark: #a67600;
+    --cyan: #2ef2ff;
+    --cyan-dark: #0e7c8a;
+    --pink: #ff4fa3;
+    --pink-dark: #8c1953;
+    --green: #3df792;
+    --green-dark: #117a42;
     --red: #ff5252;
-    --text: #f7f4ff;
-    --muted: #b6addb;
+    --text: #f8f5ff;
+    --muted: #b8b0de;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: "Trebuchet MS", "Verdana", sans-serif;
-    background: radial-gradient(circle at top, #282052 0%, var(--bg) 65%);
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255, 79, 163, 0.18), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(46, 242, 255, 0.16), transparent 42%),
+      linear-gradient(170deg, var(--bg2) 0%, var(--bg) 68%);
     color: var(--text);
     min-height: 100vh;
-    padding: 16px;
+    padding: 12px;
+    overflow-x: hidden;
+  }
+
+  .scanlines {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.10) 0px,
+      rgba(0, 0, 0, 0.10) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 10;
+    max-width: 1160px;
+    margin: 0 auto;
   }
 
   .arcade-box {
-    background: var(--panel);
+    background: linear-gradient(180deg, #25204d 0%, var(--panel) 100%);
     border: 4px solid var(--bevel-light);
     border-right-color: var(--bevel-dark);
     border-bottom-color: var(--bevel-dark);
-    border-radius: 10px;
-    box-shadow: 0 8px 0 #090714, 0 14px 28px rgba(0,0,0,0.55);
-    padding: 18px;
+    border-radius: 14px;
+    box-shadow: 0 7px 0 #080612, 0 14px 28px rgba(0,0,0,0.55);
+    padding: 14px;
   }
 
   .btn {
@@ -45,137 +74,195 @@
     font-weight: 900;
     letter-spacing: 0.5px;
     text-transform: uppercase;
-    padding: 12px 18px;
-    border-radius: 8px;
-    border: 3px solid rgba(255,255,255,0.4);
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 3px solid rgba(255,255,255,0.45);
     border-right-color: rgba(0,0,0,0.45);
     border-bottom-color: rgba(0,0,0,0.45);
     cursor: pointer;
-    transition: transform 0.08s ease;
-    color: #121024;
+    color: #120e24;
     background: var(--gold);
-    box-shadow: 0 4px 0 #7a5700;
+    box-shadow: 0 4px 0 var(--gold-dark);
+    transition: transform 0.08s ease, filter 0.12s ease;
+    touch-action: manipulation;
   }
-  .btn:hover { filter: brightness(1.08); }
-  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #7a5700; }
-  .btn.cyan { background: var(--cyan); box-shadow: 0 4px 0 #147a87; }
-  .btn.pink { background: var(--pink); color: #fff; box-shadow: 0 4px 0 #8a1d51; }
-  .btn.green { background: var(--green); box-shadow: 0 4px 0 #157d46; }
-  .btn.dark { background: var(--panel-2); color: var(--text); box-shadow: 0 4px 0 #0d0a1f; }
-  .btn.sm { padding: 7px 12px; font-size: 0.8rem; }
+  .btn:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--gold-dark); }
+  .btn.cyan { background: var(--cyan); box-shadow: 0 4px 0 var(--cyan-dark); }
+  .btn.pink { background: var(--pink); color: #fff; box-shadow: 0 4px 0 var(--pink-dark); }
+  .btn.green { background: var(--green); box-shadow: 0 4px 0 var(--green-dark); }
+  .btn.dark { background: var(--panel-2); color: var(--text); box-shadow: 0 4px 0 #0c091e; }
+  .btn.sm { padding: 8px 11px; font-size: 0.76rem; }
+  .btn.full { width: 100%; }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
   .topbar {
-    max-width: 1120px;
-    margin: 0 auto 14px;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
     justify-content: space-between;
+    margin-bottom: 12px;
   }
   .logo {
-    font-size: 1.5rem;
+    font-size: 1.35rem;
     font-weight: 900;
     color: var(--gold);
-    text-shadow: 3px 3px 0 #7a3e00, 0 0 14px rgba(255,207,64,0.35);
+    text-shadow: 3px 3px 0 #7a3e00, 0 0 14px rgba(255,212,59,0.4);
     letter-spacing: 1px;
   }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+
   .pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     padding: 5px 10px;
     border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 800;
+    font-size: 0.74rem;
+    font-weight: 900;
     background: var(--panel-2);
     border: 2px solid var(--bevel-light);
+    text-transform: uppercase;
   }
-  .pill.gold { background: rgba(255,207,64,0.2); border-color: var(--gold); color: var(--gold); }
-  .pill.pink { background: rgba(255,92,168,0.2); border-color: var(--pink); color: #ff99c8; }
-  .pill.cyan { background: rgba(56,232,255,0.2); border-color: var(--cyan); color: var(--cyan); }
+  .pill.gold { background: rgba(255,212,59,0.18); border-color: var(--gold); color: var(--gold); }
+  .pill.pink { background: rgba(255,79,163,0.18); border-color: var(--pink); color: #ff99cc; }
+  .pill.cyan { background: rgba(46,242,255,0.18); border-color: var(--cyan); color: var(--cyan); }
+  .pill.green { background: rgba(61,247,146,0.18); border-color: var(--green); color: var(--green); }
 
-  .container { max-width: 1120px; margin: 0 auto; }
-  .grid-2 { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 16px; }
-  @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+  .grid-dual {
+    display: grid;
+    grid-template-columns: 1.35fr 0.85fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .grid-dual { grid-template-columns: 1fr; }
+  }
 
-  .mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
-  @media (max-width: 640px) { .mode-cards { grid-template-columns: 1fr; } }
+  .mode-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  @media (max-width: 640px) {
+    .mode-cards { grid-template-columns: 1fr; }
+  }
   .mode-card {
     background: var(--panel-2);
     border: 3px solid var(--bevel-light);
-    border-radius: 10px;
-    padding: 16px;
-    cursor: pointer;
+    border-radius: 12px;
+    padding: 14px;
     text-align: left;
+    cursor: pointer;
+    transition: transform 0.1s ease;
   }
-  .mode-card.active { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
-  .mode-card h3 { color: var(--gold); margin-bottom: 6px; }
-  .mode-card p { color: var(--muted); font-size: 0.92rem; line-height: 1.4; }
+  .mode-card.active {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px var(--gold), 0 0 18px rgba(255,212,59,0.28);
+  }
+  .mode-card h3 { color: var(--gold); margin-bottom: 6px; font-size: 1.05rem; }
+  .mode-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
 
   .stage {
-    background: #141129;
-    border: 4px solid #3c3473;
-    border-radius: 10px;
-    padding: 16px;
+    background: #120f26;
+    border: 4px solid #3f367a;
+    border-radius: 12px;
+    padding: 14px;
     text-align: center;
   }
-  .target-svg {
-    width: 100%;
-    max-width: 360px;
-    height: 220px;
-    border-radius: 8px;
-    border: 3px solid var(--cyan);
-    background: #0e0b1f;
-    margin: 10px auto;
-    display: block;
-  }
   .timer {
-    font-size: 1.8rem;
+    font-size: 1.9rem;
     font-weight: 900;
     color: var(--gold);
-    margin: 6px 0;
+    margin: 4px 0 8px;
+    text-shadow: 2px 2px 0 #5c3a00;
   }
+  .art-frame {
+    width: 100%;
+    max-width: 440px;
+    aspect-ratio: 16 / 9;
+    margin: 8px auto;
+    border-radius: 10px;
+    border: 3px solid var(--cyan);
+    overflow: hidden;
+    background: #0d0a1e;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .art-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
   .gallery {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 12px;
-    margin-top: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
   }
   .card {
     background: var(--panel-2);
     border: 3px solid var(--bevel-light);
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 8px;
     text-align: center;
   }
-  .card.winner { border-color: var(--gold); box-shadow: 0 0 16px rgba(255,207,64,0.45); }
-  .card svg { width: 100%; height: 130px; border-radius: 6px; background: #0e0b1f; display: block; }
+  .card.winner {
+    border-color: var(--gold);
+    box-shadow: 0 0 16px rgba(255,212,59,0.45);
+  }
+  .card .mini-art {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #0d0a1e;
+    border: 2px solid rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card .mini-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
 
   .phone-frame {
-    background: #0d0b1a;
-    border: 6px solid #48407d;
+    background: #0d0a1b;
+    border: 6px solid #4c4387;
     border-radius: 22px;
-    padding: 16px;
-    min-height: 410px;
+    padding: 14px;
+    min-height: 340px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    gap: 12px;
   }
+
   textarea {
     width: 100%;
-    min-height: 92px;
-    background: #1a1636;
+    min-height: 98px;
+    background: #1a1638;
     color: var(--text);
     border: 3px solid var(--cyan);
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 10px;
     font-size: 1rem;
     font-family: inherit;
     resize: vertical;
   }
-  .scores { display: grid; gap: 8px; margin-top: 10px; }
+  textarea:focus { outline: none; border-color: var(--gold); }
+
+  .scores { display: grid; gap: 7px; margin-top: 12px; }
   .score-row {
     display: flex;
     justify-content: space-between;
@@ -185,105 +272,250 @@
     background: var(--panel-2);
     border: 2px solid var(--bevel-light);
     font-weight: 800;
+    font-size: 0.92rem;
   }
+
+  /* Animated Arcade Spinner */
+  .spinner {
+    width: 52px;
+    height: 52px;
+    border: 6px solid rgba(46,242,255,0.22);
+    border-top-color: var(--cyan);
+    border-right-color: var(--pink);
+    border-radius: 50%;
+    animation: spin 0.85s linear infinite;
+    margin: 14px auto;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .error-box {
+    background: rgba(255, 82, 82, 0.14);
+    border: 2px dashed var(--red);
+    color: #ffb3b3;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin: 8px 0;
+  }
+
+  .secret-badge {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba(255,79,163,0.18);
+    border: 2px dashed var(--pink);
+    color: #ffb0d6;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 520px) {
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+
+  .muted { color: var(--muted); font-size: 0.88rem; }
   .hidden { display: none !important; }
-  .muted { color: var(--muted); font-size: 0.9rem; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
 </style>
 </head>
 <body>
+<div class="scanlines"></div>
 
-<div class="topbar">
-  <div class="logo">★ PROMPT PARTY 64 ★</div>
-  <div class="row">
-    <span class="pill cyan" id="roomBadge">ROOM: PP64</span>
-    <span class="pill gold" id="modeBadge">MODE: CLASSIC</span>
-    <button class="btn dark sm hidden" id="roleToggleBtn" onclick="toggleTestRole()">⇄ Test Role: Guesser</button>
-    <button class="btn dark sm" onclick="resetToHome()">🏠 Main Menu</button>
-  </div>
-</div>
+<div class="wrap">
+  <!-- TOP BAR -->
+  <header class="topbar arcade-box" style="padding:10px 14px;">
+    <div class="logo">★ PROMPT PARTY 64 ★</div>
+    <div class="row">
+      <span class="pill cyan" id="roomBadge">ROOM: PP64</span>
+      <span class="pill gold" id="modeBadge">MODE: PAINTER</span>
+      <span class="pill green">LIVE GEMINI AI</span>
+      <button class="btn dark sm hidden" id="roleToggleBtn" onclick="toggleTestRole()">⇄ Test Role: Painter</button>
+      <button class="btn dark sm" onclick="resetToHome()">🏠 Menu</button>
+    </div>
+  </header>
 
-<div class="container">
   <!-- LANDING SCREEN -->
-  <div id="landingScreen" class="arcade-box" style="max-width:760px; margin:20px auto; text-align:center;">
-    <h1 style="font-size:2rem; color:var(--gold); margin-bottom:8px;">SELECT GAME MODE</h1>
-    <p class="muted">Play Test Mode locally with 3 bots. Switch between Host TV and Phone Controller side-by-side.</p>
+  <section id="landingScreen" class="arcade-box" style="max-width:800px; margin:16px auto; text-align:center;">
+    <div class="pill pink" style="margin-bottom:10px;">POWERED BY GEMINI IMAGE GENERATION</div>
+    <h1 style="font-size:1.9rem; color:var(--gold); text-shadow:2px 2px 0 #7a3e00; margin-bottom:6px;">
+      SELECT GAME MODE
+    </h1>
+    <p class="muted">Real AI images across any style — photorealism, oil painting, claymation, macro photography, cyberpunk &amp; more.</p>
 
     <div class="mode-cards">
-      <div class="mode-card active" id="cardClassic" onclick="selectMode('classic')">
+      <div class="mode-card" id="cardClassic" onclick="selectMode('classic')">
         <h3>🎮 CLASSIC MODE</h3>
-        <p>5 rounds. All players get 10s to view a quirky target image, 90s to write a prompt, then vote anonymously. Most 1st-place votes wins.</p>
+        <p>5 rounds. Gemini generates a diverse target image (e.g., Renaissance oil painting, macro photography, claymation). 10s reveal → 90s prompt → anonymous vote.</p>
       </div>
-      <div class="mode-card" id="cardPainter" onclick="selectMode('painter')">
+      <div class="mode-card active" id="cardPainter" onclick="selectMode('painter')">
         <h3>🎨 PAINTER MODE</h3>
-        <p>Each round rotates one player as the <strong>Painter</strong> who writes the prompt everyone else must match. Painter's vote counts <strong>2X</strong>!</p>
+        <p>Rotating <strong>Painter</strong> gets 60s to write a <strong>secret prompt</strong>. Gemini generates their target image first—guessers only see the image, never the text! Only the <strong>Painter votes</strong> anonymously to award <strong>+1 point</strong>.</p>
       </div>
     </div>
 
-    <div class="row" style="margin-top:14px;">
+    <div class="row" style="margin-top:12px;">
       <button class="btn green" onclick="startGame()">▶ START TEST GAME (YOU + 3 BOTS)</button>
     </div>
-  </div>
+  </section>
 
-  <!-- GAME SCREEN (DUAL VIEW) -->
-  <div id="gameScreen" class="grid-2 hidden">
+  <!-- GAME SCREEN (DUAL HOST + PHONE) -->
+  <main id="gameScreen" class="grid-dual hidden">
     <!-- HOST TV -->
-    <div class="arcade-box">
+    <section class="arcade-box">
       <div class="row" style="justify-content:space-between; margin-bottom:10px;">
         <span class="pill gold" id="roundLabel">ROUND 1 / 5</span>
         <span class="pill pink hidden" id="painterBadge">🎨 PAINTER: —</span>
-        <span class="pill" id="phaseLabel">LOBBY</span>
+        <span class="pill cyan" id="phaseLabel">LOBBY</span>
       </div>
       <div class="stage" id="hostStage"></div>
       <div class="scores" id="scoreboard"></div>
-    </div>
+    </section>
 
     <!-- PHONE CONTROLLER -->
-    <div class="arcade-box">
+    <section class="arcade-box">
       <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-        <span class="pill cyan" id="phonePlayerLabel">📱 YOU (P1)</span>
-        <span class="pill" id="phoneRoleLabel">GUESSER</span>
+        <span class="pill cyan">📱 YOU (P1)</span>
+        <span class="pill gold" id="phoneRoleLabel">PAINTER (JUDGE)</span>
       </div>
       <div class="phone-frame" id="phoneStage"></div>
-    </div>
-  </div>
+    </section>
+  </main>
 </div>
 
 <script>
-  const TARGETS = [
-    { name: "Disco Duck", bg: "#1c1340", accent: "#ff5ca8", label: "🦆🕺", note: "Duck in shades under a disco ball" },
-    { name: "Astronaut Pizza", bg: "#0d1f3c", accent: "#ffcf40", label: "👩‍🚀🍕", note: "Floating slice in outer space" },
-    { name: "Wizard Frog", bg: "#132e22", accent: "#42f595", label: "🧙‍♂️🐸", note: "Frog casting neon lightning" },
-    { name: "Skateboard T-Rex", bg: "#3b1717", accent: "#ff8c42", label: "🦖🛹", note: "Dinosaur doing a kickflip" },
-    { name: "Pirate Cat", bg: "#152b3b", accent: "#38e8ff", label: "🏴‍☠️🐱", note: "Cat captain on a tiny ship" }
+  // =========================================================================
+  // 1. LIVE GEMINI API IMAGE GENERATION (gemini-3.1-flash-image)
+  // =========================================================================
+  const apiKey = ""; // Leave empty so Canvas injects the key automatically at runtime.
+
+  async function generateGeminiImage(promptText, maxRetries = 3) {
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+    const payload = {
+      contents: [{
+        role: "user",
+        parts: [{ text: promptText }]
+      }],
+      generationConfig: {
+        responseModalities: ["IMAGE"],
+        imageConfig: { aspectRatio: "16:9" }
+      }
+    };
+
+    let delay = 1000;
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      try {
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          if (attempt < maxRetries && (response.status === 429 || response.status >= 500)) {
+            await new Promise(res => setTimeout(res, delay));
+            delay *= 2;
+            continue;
+          }
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const result = await response.json();
+        const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+        if (!part || !part.inlineData?.data) {
+          throw new Error("No image returned from Gemini.");
+        }
+
+        const mime = part.inlineData.mimeType || "image/png";
+        return `data:${mime};base64,${part.inlineData.data}`;
+      } catch (err) {
+        if (attempt < maxRetries) {
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+          continue;
+        }
+        throw err;
+      }
+    }
+  }
+
+  // =========================================================================
+  // 2. DIVERSE, MULTI-STYLE TARGET SCENES & BOT PROMPTS
+  // =========================================================================
+  const CLASSIC_SCENES = [
+    {
+      name: "Mars Ramen Astronaut",
+      prompt: "Photorealistic cinematic shot of an astronaut sitting on a red Martian rock eating a steaming bowl of ramen with chopsticks, dusty horizon, golden hour sunlight, shallow depth of field"
+    },
+    {
+      name: "Raccoon King Portrait",
+      prompt: "Renaissance oil painting portrait of a regal raccoon king wearing a velvet crimson cape and golden crown, dramatic Rembrandt lighting, cracked canvas texture, museum masterpiece"
+    },
+    {
+      name: "Glass Frog Macro",
+      prompt: "Ultra-detailed macro nature photography of a translucent glass frog perched on a glowing wet rainforest leaf, water droplets, bokeh background, crisp natural lighting"
+    },
+    {
+      name: "Bathtub Pirate Ship",
+      prompt: "Charming stop-motion claymation scene of a tiny wooden pirate ship sailing across foamy soap bubbles in a vintage clawfoot bathtub, handmade fingerprint textures, warm studio lighting"
+    },
+    {
+      name: "Cyberpunk Rain Samurai",
+      prompt: "Atmospheric cyberpunk photography of a lone samurai holding a glowing umbrella in a rainy neon-lit Tokyo alley at night, reflections on wet asphalt, cinematic teal and magenta tones"
+    }
   ];
 
-  const BOT_PROMPTS = [
-    "retro neon remix with extra sparkles",
-    "64-bit arcade boss energy, dramatic lighting",
-    "cartoon style, bold outlines, bright sunset",
-    "pixel-crisp party game sticker vibe"
+  const BOT_PAINTER_PROMPTS = [
+    "Vintage 1960s travel poster illustration of a floating library island suspended by giant hot air balloons over misty mountains",
+    "Hyper-realistic studio food photography of a miniature sushi village built on a dark slate board with soy sauce rivers",
+    "Soft watercolor storybook illustration of an elderly owl clockmaker repairing a glowing pocket watch in a cozy treehouse",
+    "3D Pixar-style animated render of a clumsy golden retriever trying to balance a towering wedding cake on a unicycle",
+    "Dramatic black-and-white film noir photograph of a mysterious detective cat under a flickering streetlamp in dense fog"
   ];
 
-  let state = {
-    mode: "classic",
+  const BOT_STYLE_VARIANTS = [
+    "photorealistic editorial photography, dramatic natural lighting, 35mm lens",
+    "rich oil painting on textured canvas, expressive brushstrokes, warm gallery lighting",
+    "stylized 3D octane render, soft studio illumination, crisp surface details",
+    "detailed watercolor and ink illustration, vivid atmosphere, artistic composition"
+  ];
+
+  // =========================================================================
+  // 3. GAME STATE
+  // =========================================================================
+  const state = {
+    mode: "painter", // classic | painter
     round: 1,
     maxRounds: 5,
-    phase: "landing", // reveal | painter_prompt | prompt | vote | results | tiebreaker | final
+    phase: "landing", // painter_prompt | generating_target | reveal | prompt | generating_subs | vote | results | final
     timer: 0,
     interval: null,
-    testAsPainter: false,
-    currentTarget: TARGETS[0],
-    painterPrompt: "",
+    testAsPainter: true,
+    secretPainterPrompt: "",
+    targetImageUrl: "",
+    targetLabel: "",
+    lastError: "",
+    genStatusText: "",
     players: [
       { id: "p1", name: "You", score: 0, isBot: false },
       { id: "b1", name: "PixelBot", score: 0, isBot: true },
       { id: "b2", name: "GlitchCat", score: 0, isBot: true },
       { id: "b3", name: "N64Rex", score: 0, isBot: true }
     ],
-    submissions: {}, // playerId -> prompt
+    submissions: {}, // id -> { prompt, imageUrl, failed }
     votes: {},       // voterId -> targetPlayerId
-    tiedIds: []
+    lastCounts: {},
+    painterVoteTarget: null,
+    tiedIds: [],
+    isTiebreaker: false
   };
 
   function selectMode(m) {
@@ -296,23 +528,14 @@
   function resetToHome() {
     clearInterval(state.interval);
     state.phase = "landing";
+    state.lastError = "";
     document.getElementById("landingScreen").classList.remove("hidden");
     document.getElementById("gameScreen").classList.add("hidden");
     document.getElementById("roleToggleBtn").classList.add("hidden");
   }
 
-  function startGame() {
-    state.round = 1;
-    state.tiedIds = [];
-    state.players.forEach(p => p.score = 0);
-    document.getElementById("landingScreen").classList.add("hidden");
-    document.getElementById("gameScreen").classList.remove("hidden");
-    document.getElementById("roleToggleBtn").classList.toggle("hidden", state.mode !== "painter");
-    startRound();
-  }
-
   function getPainter() {
-    if (state.mode !== "painter") return null;
+    if (state.mode !== "painter" || state.isTiebreaker) return null;
     if (state.testAsPainter) return state.players[0];
     return state.players[(state.round - 1) % state.players.length];
   }
@@ -321,100 +544,196 @@
     state.testAsPainter = !state.testAsPainter;
     document.getElementById("roleToggleBtn").textContent =
       "⇄ Test Role: " + (state.testAsPainter ? "Painter" : "Guesser");
-    if (state.phase === "painter_prompt" || state.phase === "prompt" || state.phase === "reveal") {
-      startRound();
-    } else {
-      render();
-    }
+    startRound();
+  }
+
+  function startGame() {
+    state.round = 1;
+    state.isTiebreaker = false;
+    state.tiedIds = [];
+    state.lastError = "";
+    state.players.forEach(p => { p.score = 0; });
+    document.getElementById("landingScreen").classList.add("hidden");
+    document.getElementById("gameScreen").classList.remove("hidden");
+    document.getElementById("roleToggleBtn").classList.toggle("hidden", state.mode !== "painter");
+    document.getElementById("roleToggleBtn").textContent =
+      "⇄ Test Role: " + (state.testAsPainter ? "Painter" : "Guesser");
+    startRound();
   }
 
   function startRound() {
     clearInterval(state.interval);
     state.submissions = {};
     state.votes = {};
-    state.painterPrompt = "";
-    state.currentTarget = TARGETS[(state.round - 1) % TARGETS.length];
+    state.lastCounts = {};
+    state.painterVoteTarget = null;
+    state.secretPainterPrompt = "";
+    state.targetImageUrl = "";
+    state.lastError = "";
 
-    if (state.mode === "painter") {
+    if (state.mode === "painter" && !state.isTiebreaker) {
       state.phase = "painter_prompt";
-      state.timer = 45;
-      const painter = getPainter();
-      if (painter && painter.isBot) {
-        state.painterPrompt = `"${state.currentTarget.note} in 64-bit arcade style"`;
-      }
+      state.timer = 60;
+      startTimer();
+      render();
     } else {
-      state.phase = "reveal";
-      state.timer = 10;
+      const classic = CLASSIC_SCENES[(state.round - 1) % CLASSIC_SCENES.length];
+      state.targetLabel = state.isTiebreaker ? "SUDDEN DEATH SCENE" : classic.name;
+      generateTargetAndReveal(classic.prompt);
     }
-    startTimer();
-    render();
   }
 
   function startTimer() {
     clearInterval(state.interval);
     state.interval = setInterval(() => {
       state.timer--;
-      const tEl = document.getElementById("timerVal");
-      if (tEl) tEl.textContent = state.timer + "s";
+      const el = document.getElementById("timerVal");
+      if (el) el.textContent = state.timer + "s";
       if (state.timer <= 0) advancePhase();
     }, 1000);
+  }
+
+  async function generateTargetAndReveal(secretPrompt) {
+    clearInterval(state.interval);
+    state.secretPainterPrompt = secretPrompt;
+    state.lastError = "";
+    state.phase = "generating_target";
+    state.genStatusText = "Sending prompt to Gemini Image AI...";
+    render();
+
+    try {
+      const imageUrl = await generateGeminiImage(secretPrompt);
+      state.targetImageUrl = imageUrl;
+      state.phase = "reveal";
+      state.timer = 10;
+      startTimer();
+      render();
+    } catch (err) {
+      state.lastError = `Image generation failed (${err.message}). Tap retry to try again.`;
+      render();
+    }
+  }
+
+  function submitPainterPrompt() {
+    const input = document.getElementById("promptInput");
+    const val = (input ? input.value : "").trim();
+    const chosen = val || BOT_PAINTER_PROMPTS[(state.round - 1) % BOT_PAINTER_PROMPTS.length];
+    state.targetLabel = "Painter's Secret Image";
+    generateTargetAndReveal(chosen);
   }
 
   function advancePhase() {
     clearInterval(state.interval);
     if (state.phase === "painter_prompt") {
-      if (!state.painterPrompt) state.painterPrompt = `"${state.currentTarget.note}"`;
-      state.phase = "prompt";
-      state.timer = 90;
-      startTimer();
+      state.targetLabel = "Painter's Secret Image";
+      const botSecret = BOT_PAINTER_PROMPTS[(state.round - 1) % BOT_PAINTER_PROMPTS.length];
+      generateTargetAndReveal(botSecret);
     } else if (state.phase === "reveal") {
       state.phase = "prompt";
       state.timer = 90;
       startTimer();
-    } else if (state.phase === "prompt" || state.phase === "tiebreaker") {
-      // Bots submit prompts automatically
-      const eligible = state.phase === "tiebreaker"
-        ? state.players.filter(p => state.tiedIds.includes(p.id))
-        : state.players.filter(p => state.mode !== "painter" || p.id !== getPainter().id);
-
-      eligible.forEach((p, idx) => {
-        if (p.isBot && !state.submissions[p.id]) {
-          state.submissions[p.id] = BOT_PROMPTS[idx % BOT_PROMPTS.length];
-        }
-      });
-      state.phase = "vote";
-      state.timer = 30;
-      startTimer();
+      render();
+    } else if (state.phase === "prompt") {
+      generateAllSubmissions();
     } else if (state.phase === "vote") {
       finishVoting();
+      render();
     }
-    render();
-  }
-
-  function submitPainterPrompt() {
-    const val = document.getElementById("promptInput").value.trim();
-    if (!val) return;
-    state.painterPrompt = val;
-    advancePhase();
   }
 
   function submitPlayerPrompt() {
-    const val = document.getElementById("promptInput").value.trim();
-    if (val) state.submissions["p1"] = val;
-    // Empty at timer end = auto-skip; clicking button with text submits immediately
+    const input = document.getElementById("promptInput");
+    const val = (input ? input.value : "").trim();
+    if (val) {
+      state.submissions["p1"] = { prompt: val, imageUrl: "", failed: false };
+    }
     advancePhase();
   }
 
-  function castVote(targetId) {
-    state.votes["p1"] = targetId;
-    // Bots vote randomly (never for themselves)
-    const entries = Object.keys(state.submissions);
-    state.players.filter(p => p.isBot).forEach(bot => {
-      const choices = entries.filter(id => id !== bot.id);
-      if (choices.length) {
-        state.votes[bot.id] = choices[Math.floor(Math.random() * choices.length)];
+  async function generateAllSubmissions() {
+    clearInterval(state.interval);
+    const painter = getPainter();
+    state.lastError = "";
+
+    const eligible = state.isTiebreaker
+      ? state.players.filter(p => state.tiedIds.includes(p.id))
+      : state.players.filter(p => !painter || p.id !== painter.id);
+
+    // Give bots rich, varied-style prompts inspired by the target scene
+    const coreConcept = state.secretPainterPrompt.split(",")[0];
+    eligible.forEach((p, idx) => {
+      if (p.isBot && !state.submissions[p.id]) {
+        const styleSuffix = BOT_STYLE_VARIANTS[(idx + state.round) % BOT_STYLE_VARIANTS.length];
+        state.submissions[p.id] = {
+          prompt: `${coreConcept}, reimagined as ${styleSuffix}`,
+          imageUrl: "",
+          failed: false
+        };
       }
     });
+
+    const ids = Object.keys(state.submissions);
+    if (ids.length === 0) {
+      state.phase = "results";
+      render();
+      return;
+    }
+
+    state.phase = "generating_subs";
+    state.genStatusText = `Generating 0 / ${ids.length} AI images...`;
+    render();
+
+    let done = 0;
+    await Promise.all(ids.map(async (id) => {
+      try {
+        const url = await generateGeminiImage(state.submissions[id].prompt);
+        state.submissions[id].imageUrl = url;
+        state.submissions[id].failed = false;
+      } catch (err) {
+        state.submissions[id].failed = true;
+      } finally {
+        done++;
+        state.genStatusText = `Generating ${done} / ${ids.length} AI images...`;
+        const el = document.getElementById("genStatusEl");
+        if (el) el.textContent = state.genStatusText;
+      }
+    }));
+
+    state.phase = "vote";
+    state.timer = 30;
+    startTimer();
+    render();
+  }
+
+  function castVote(targetId) {
+    const painter = getPainter();
+    if (state.mode === "painter" && painter && !state.isTiebreaker) {
+      // Only the Painter votes in Painter Mode
+      state.votes[painter.id] = targetId;
+    } else {
+      state.votes["p1"] = targetId;
+      const entries = Object.keys(state.submissions);
+      state.players.filter(p => p.isBot).forEach(bot => {
+        const choices = entries.filter(id => id !== bot.id);
+        if (choices.length) {
+          state.votes[bot.id] = choices[Math.floor(Math.random() * choices.length)];
+        }
+      });
+    }
+    finishVoting();
+    render();
+  }
+
+  function botPainterPick() {
+    const painter = getPainter();
+    const entries = Object.keys(state.submissions);
+    if (!painter || !entries.length) {
+      finishVoting();
+      render();
+      return;
+    }
+    const chosenId = entries[Math.floor(Math.random() * entries.length)];
+    state.votes[painter.id] = chosenId;
     finishVoting();
     render();
   }
@@ -423,13 +742,26 @@
     clearInterval(state.interval);
     const painter = getPainter();
     const counts = {};
-    Object.keys(state.submissions).forEach(id => counts[id] = 0);
+    Object.keys(state.submissions).forEach(id => { counts[id] = 0; });
 
-    Object.entries(state.votes).forEach(([voterId, targetId]) => {
-      if (counts[targetId] === undefined) return;
-      const weight = (state.mode === "painter" && painter && voterId === painter.id) ? 2 : 1;
-      counts[targetId] += weight;
-    });
+    if (state.mode === "painter" && painter && !state.isTiebreaker) {
+      // Sole-voter Painter Mode: Painter awards 1 point to their single pick
+      let chosenId = state.votes[painter.id];
+      const entries = Object.keys(state.submissions);
+      if (!chosenId && entries.length) {
+        chosenId = entries[Math.floor(Math.random() * entries.length)];
+        state.votes[painter.id] = chosenId;
+      }
+      if (chosenId && counts[chosenId] !== undefined) {
+        state.painterVoteTarget = chosenId;
+        counts[chosenId] = 1;
+      }
+    } else {
+      Object.entries(state.votes).forEach(([voterId, targetId]) => {
+        if (counts[targetId] === undefined) return;
+        counts[targetId] += 1;
+      });
+    }
 
     Object.entries(counts).forEach(([id, pts]) => {
       const p = state.players.find(x => x.id === id);
@@ -441,138 +773,326 @@
   }
 
   function nextStep() {
+    if (state.isTiebreaker) {
+      state.phase = "final";
+      render();
+      return;
+    }
     if (state.round >= state.maxRounds) {
       const maxScore = Math.max(...state.players.map(p => p.score));
       const leaders = state.players.filter(p => p.score === maxScore);
-      if (leaders.length > 1 && state.tiedIds.length === 0) {
+      if (leaders.length > 1) {
+        state.isTiebreaker = true;
         state.tiedIds = leaders.map(p => p.id);
-        state.submissions = {};
-        state.votes = {};
-        state.phase = "tiebreaker";
-        state.timer = 60;
-        startTimer();
+        startRound();
       } else {
         state.phase = "final";
+        render();
       }
     } else {
       state.round++;
       startRound();
     }
-    render();
   }
 
-  function makeArtSVG(target, caption) {
-    return `<svg viewBox="0 0 320 200">
-      <rect width="320" height="200" fill="${target.bg}" />
-      <circle cx="160" cy="92" r="64" fill="${target.accent}" opacity="0.22" />
-      <text x="160" y="108" text-anchor="middle" font-size="60">${target.label}</text>
-      <text x="160" y="176" text-anchor="middle" fill="#f7f4ff" font-size="14" font-weight="bold">${caption}</text>
-    </svg>`;
-  }
-
+  // =========================================================================
+  // 4. UI RENDERER
+  // =========================================================================
   function render() {
     const painter = getPainter();
     document.getElementById("roundLabel").textContent =
-      state.phase === "tiebreaker" ? "⚡ TIEBREAKER" : `ROUND ${state.round} / ${state.maxRounds}`;
+      state.isTiebreaker ? "⚡ TIEBREAKER" : `ROUND ${state.round} / ${state.maxRounds}`;
     document.getElementById("phaseLabel").textContent = state.phase.replace("_", " ").toUpperCase();
 
     const pBadge = document.getElementById("painterBadge");
     if (painter) {
       pBadge.classList.remove("hidden");
       pBadge.textContent = `🎨 PAINTER: ${painter.name}`;
-      document.getElementById("phoneRoleLabel").textContent = painter.id === "p1" ? "PAINTER (2X VOTE)" : "GUESSER";
+      document.getElementById("phoneRoleLabel").textContent =
+        painter.id === "p1" ? "PAINTER (JUDGE)" : "GUESSER";
     } else {
       pBadge.classList.add("hidden");
-      document.getElementById("phoneRoleLabel").textContent = "PLAYER";
+      document.getElementById("phoneRoleLabel").textContent =
+        state.isTiebreaker && !state.tiedIds.includes("p1") ? "VOTER" : "PLAYER";
     }
 
     const host = document.getElementById("hostStage");
     const phone = document.getElementById("phoneStage");
 
     if (state.phase === "painter_prompt") {
-      host.innerHTML = `<h2>🎨 ${painter.name} is writing the Painter Prompt!</h2>
+      host.innerHTML = `
+        <h2>🎨 ${painter.name} IS WRITING A SECRET PROMPT</h2>
         <div class="timer" id="timerVal">${state.timer}s</div>
-        <p class="muted">Everyone else gets ready to recreate the image from their prompt.</p>
-        ${painter.isBot ? `<p style="margin:12px 0; color:var(--cyan);">Bot prompt ready: ${state.painterPrompt}</p>
-        <button class="btn cyan" onclick="advancePhase()">Start Guessing Round</button>` : ""}`;
-      phone.innerHTML = painter.id === "p1"
-        ? `<div><h3>🎨 You are the Painter!</h3><p class="muted">Describe an image for everyone else to generate.</p>
-           <textarea id="promptInput" placeholder="e.g. A grumpy frog DJing on a flying slice of pizza..."></textarea></div>
-           <button class="btn green" onclick="submitPainterPrompt()">SEND PROMPT</button>`
-        : `<div><h3>⏳ Waiting for Painter</h3><p class="muted">${painter.name} is crafting the prompt...</p></div>
-           <button class="btn dark" disabled>HOLD TIGHT...</button>`;
+        <div class="secret-badge">🔒 SECRET — OTHER PLAYERS DO NOT SEE THE TEXT</div>
+        <p class="muted" style="margin-top:10px;">
+          Gemini will generate a real AI image from the Painter's prompt. Everyone else will only see the image!
+        </p>
+        ${painter.isBot ? `
+          <div style="margin-top:14px;">
+            <button class="btn cyan" onclick="advancePhase()">⚡ Generate Bot Painter Image</button>
+          </div>` : ""}
+      `;
+      phone.innerHTML = painter.id === "p1" ? `
+        <div>
+          <span class="pill pink" style="margin-bottom:8px;">🔒 SECRET PROMPT</span>
+          <h3 style="margin-bottom:6px;">You are the Painter!</h3>
+          <p class="muted" style="margin-bottom:10px;">
+            Any style works! Try photorealism, oil painting, claymation, macro photography, cyberpunk, or watercolor.
+          </p>
+          <textarea id="promptInput" placeholder="e.g., Renaissance oil painting of a raccoon king wearing a golden crown in dramatic lighting..."></textarea>
+        </div>
+        <button class="btn green full" onclick="submitPainterPrompt()">🎨 Generate Secret AI Image</button>
+      ` : `
+        <div>
+          <h3>⏳ Waiting for Painter</h3>
+          <p class="muted" style="margin-top:8px;">
+            <strong>${painter.name}</strong> is writing a secret prompt. You will only see the generated image!
+          </p>
+        </div>
+        <button class="btn cyan full" onclick="advancePhase()">⚡ Skip Bot Wait</button>
+      `;
+    } else if (state.phase === "generating_target") {
+      host.innerHTML = state.lastError ? `
+        <h2>⚠️ GENERATION ISSUE</h2>
+        <div class="error-box">${state.lastError}</div>
+        <button class="btn gold" onclick="generateTargetAndReveal(state.secretPainterPrompt)">🔁 Retry Gemini Image</button>
+      ` : `
+        <h2>✨ GENERATING ${state.mode === "painter" ? "PAINTER'S" : "TARGET"} AI IMAGE</h2>
+        <div class="spinner"></div>
+        <p class="muted" style="font-weight:800; color:var(--cyan);">${state.genStatusText}</p>
+        ${state.mode === "painter" ? `<div class="secret-badge" style="margin-top:10px;">🔒 Secret prompt stays hidden!</div>` : ""}
+      `;
+      phone.innerHTML = `
+        <div>
+          <h3>🖌️ Gemini is painting...</h3>
+          <p class="muted" style="margin-top:8px;">Get ready to memorize the image on the Host TV for 10 seconds!</p>
+        </div>
+        <button class="btn dark full" disabled>GENERATING...</button>
+      `;
     } else if (state.phase === "reveal") {
-      host.innerHTML = `<h2>👀 MEMORIZE THIS IMAGE!</h2>
+      host.innerHTML = `
+        <h2>👀 MEMORIZE THIS IMAGE!</h2>
         <div class="timer" id="timerVal">${state.timer}s</div>
-        <div class="target-svg">${makeArtSVG(state.currentTarget, state.currentTarget.name)}</div>
-        <button class="btn cyan sm" onclick="advancePhase()">Skip to Prompts →</button>`;
-      phone.innerHTML = `<div><h3>Look at the Host Screen!</h3><p class="muted">You have 10 seconds to memorize the target image.</p></div>
-        <button class="btn dark" disabled>MEMORIZING...</button>`;
-    } else if (state.phase === "prompt" || state.phase === "tiebreaker") {
-      const promptHint = state.mode === "painter"
-        ? `Painter's Prompt: <strong>${state.painterPrompt}</strong>`
-        : `Recreate: <strong>${state.currentTarget.name}</strong>`;
-      host.innerHTML = `<h2>${state.phase === "tiebreaker" ? "⚡ SUDDEN DEATH TIEBREAKER" : "⌨️ WRITE YOUR PROMPT"}</h2>
-        <div class="timer" id="timerVal">${state.timer}s</div>
-        <p style="margin:10px 0; color:var(--cyan);">${promptHint}</p>
-        <p class="muted">Empty prompt when timer hits 0 = auto-skipped.</p>`;
+        <div class="art-frame">
+          <img src="${state.targetImageUrl}" alt="Target AI image" />
+        </div>
+        ${state.mode === "painter" ? `<div class="secret-badge">🔒 Painter's prompt is hidden!</div>` : ""}
+        <div style="margin-top:10px;">
+          <button class="btn cyan sm" onclick="advancePhase()">Skip Timer →</button>
+        </div>
+      `;
+      phone.innerHTML = `
+        <div>
+          <h3>Look at the Host Screen!</h3>
+          <p class="muted" style="margin-top:8px;">
+            Study the subject, colors, lighting, and style. You'll have 90 seconds to recreate it with a prompt.
+          </p>
+        </div>
+        <button class="btn cyan full" onclick="advancePhase()">I'm Ready →</button>
+      `;
+    } else if (state.phase === "prompt") {
       const isPainterNow = painter && painter.id === "p1";
-      phone.innerHTML = isPainterNow
-        ? `<div><h3>🎨 You already set the prompt!</h3><p class="muted">Waiting for guessers to submit. Your vote will count <strong>2X</strong>!</p></div>
-           <button class="btn cyan" onclick="advancePhase()">Reveal Gallery Now</button>`
-        : `<div><h3>Type your image prompt</h3><p class="muted" style="margin-bottom:8px;">Match the target as closely as you can.</p>
-           <textarea id="promptInput" placeholder="Describe the scene, style, colors..."></textarea></div>
-           <button class="btn green" onclick="submitPlayerPrompt()">SUBMIT PROMPT</button>`;
+      const isSpectating = state.isTiebreaker && !state.tiedIds.includes("p1");
+      host.innerHTML = `
+        <h2>${state.isTiebreaker ? "⚡ SUDDEN-DEATH TIEBREAKER" : "⌨️ WRITE YOUR PROMPT"}</h2>
+        <div class="timer" id="timerVal">${state.timer}s</div>
+        <p class="muted">Recreate the AI image from memory — match the style, subject &amp; mood!</p>
+        ${state.mode === "painter" ? `<div class="secret-badge">🔒 Secret prompt stays hidden until results!</div>` : ""}
+        <p class="muted" style="margin-top:10px; font-size:0.8rem;">Empty prompt at 0s = auto-skipped.</p>
+        <div style="margin-top:12px;">
+          <button class="btn dark sm" onclick="advancePhase()">⚡ Fast-Forward &amp; Generate Gallery</button>
+        </div>
+      `;
+      phone.innerHTML = isPainterNow ? `
+        <div>
+          <span class="pill gold" style="margin-bottom:8px;">👑 PAINTER RELAX</span>
+          <h3>Guessers are recreating your image!</h3>
+          <p class="muted" style="margin-top:8px;">
+            Next, you'll be the <strong>sole judge</strong>—review the anonymous AI gallery and award <strong>+1 point</strong> to 1 winner!
+          </p>
+        </div>
+        <button class="btn cyan full" onclick="advancePhase()">⚡ Generate Gallery Now</button>
+      ` : isSpectating ? `
+        <div>
+          <h3>Not in the tiebreaker!</h3>
+          <p class="muted" style="margin-top:8px;">Watch the tied players battle—you'll vote next!</p>
+        </div>
+        <button class="btn cyan full" onclick="advancePhase()">⚡ Generate Gallery Now</button>
+      ` : `
+        <div>
+          <h3>Describe the image from memory</h3>
+          <p class="muted" style="margin-bottom:8px;">Be descriptive about style, lighting, and details!</p>
+          <textarea id="promptInput" placeholder="e.g., Oil painting of a raccoon king wearing a red velvet cape..."></textarea>
+        </div>
+        <button class="btn green full" onclick="submitPlayerPrompt()">Submit Prompt</button>
+      `;
+    } else if (state.phase === "generating_subs") {
+      host.innerHTML = `
+        <h2>✨ GENERATING PLAYER AI GALLERY</h2>
+        <div class="spinner"></div>
+        <p id="genStatusEl" style="font-weight:900; color:var(--cyan);">${state.genStatusText}</p>
+        <p class="muted" style="margin-top:8px;">Running Gemini image generation in parallel for all players...</p>
+      `;
+      phone.innerHTML = `
+        <div><h3>🎨 Painting the gallery...</h3><p class="muted" style="margin-top:8px;">Get ready to vote anonymously!</p></div>
+        <button class="btn dark full" disabled>PLEASE WAIT...</button>
+      `;
     } else if (state.phase === "vote") {
       const ids = Object.keys(state.submissions);
-      host.innerHTML = `<h2>🗳 ANONYMOUS VOTE</h2>
-        <p class="muted">Images only — no names or prompts shown! ${painter ? "<strong>Painter's vote = 2X</strong>" : ""}</p>
+      const isPainterNow = painter && painter.id === "p1";
+      const isPainterModeRound = state.mode === "painter" && painter && !state.isTiebreaker;
+
+      host.innerHTML = `
+        <h2>🗳 ${isPainterModeRound ? `PAINTER'S CHOICE — ${painter.name.toUpperCase()} JUDGES` : "ANONYMOUS VOTE"}</h2>
+        <div class="timer" id="timerVal">${state.timer}s</div>
+        <p class="muted">
+          ${isPainterModeRound
+            ? `Images only — no names or prompts! <strong style="color:var(--gold);">${painter.name} picks 1 winner (+1 pt)</strong>`
+            : `Images only — no names or prompts! Vote for your #1 favorite.`}
+        </p>
         <div class="gallery">
-          ${ids.map((id, i) => `<div class="card">
-            ${makeArtSVG(state.currentTarget, "Image #" + (i + 1))}
-            <div style="margin-top:6px; font-weight:900; color:var(--gold);">OPTION #${i + 1}</div>
-          </div>`).join("")}
-        </div>`;
-      phone.innerHTML = `<div><h3>Vote for your #1 favorite</h3>
-        <p class="muted" style="margin-bottom:10px;">${painter && painter.id === "p1" ? "Your Painter vote counts for 2 points!" : "You cannot vote for your own image."}</p>
-        <div class="scores">
-          ${ids.map((id, i) => `<button class="btn ${id === 'p1' ? 'dark' : 'pink'}" ${id === 'p1' ? 'disabled' : ''} onclick="castVote('${id}')">
-            VOTE OPTION #${i + 1} ${id === 'p1' ? '(YOURS)' : ''}
-          </button>`).join("")}
-        </div></div>`;
+          ${ids.map((id, i) => `
+            <div class="card">
+              <div class="mini-art">
+                ${state.submissions[id].imageUrl
+                  ? `<img src="${state.submissions[id].imageUrl}" alt="Option ${i + 1}" />`
+                  : `<span class="muted" style="font-size:0.75rem;">⚠️ Failed</span>`}
+              </div>
+              <div style="margin-top:6px; font-weight:900; color:var(--gold);">OPTION #${i + 1}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      if (isPainterModeRound) {
+        phone.innerHTML = isPainterNow ? `
+          <div>
+            <span class="pill gold" style="margin-bottom:8px;">👑 SOLE JUDGE (+1 PT)</span>
+            <h3>Pick 1 Winning Image</h3>
+            <p class="muted" style="margin-bottom:10px;">Only your vote counts this round. Select the best match to award <strong>+1 point</strong>.</p>
+            <div class="scores">
+              ${ids.map((id, i) => `
+                <button class="btn gold full" onclick="castVote('${id}')">
+                  AWARD +1 PT → OPTION #${i + 1}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        ` : `
+          <div>
+            <span class="pill pink" style="margin-bottom:8px;">⏳ JUDGING IN PROGRESS</span>
+            <h3>Waiting for the Painter to pick the winner...</h3>
+            <p class="muted" style="margin-top:8px;">
+              <strong>${painter.name}</strong> is reviewing all images anonymously to award <strong>+1 point</strong> to their favorite.
+            </p>
+          </div>
+          <button class="btn cyan full" onclick="botPainterPick()">⚡ Let Bot Painter Pick Now</button>
+        `;
+      } else {
+        phone.innerHTML = `
+          <div>
+            <h3>Vote for your #1 favorite</h3>
+            <p class="muted" style="margin-bottom:10px;">You cannot vote for your own image.</p>
+            <div class="scores">
+              ${ids.map((id, i) => `
+                <button class="btn ${id === 'p1' ? 'dark' : 'pink'} full" ${id === 'p1' ? 'disabled' : ''} onclick="castVote('${id}')">
+                  ${id === 'p1' ? `OPTION #${i + 1} (YOURS)` : `VOTE OPTION #${i + 1}`}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
     } else if (state.phase === "results") {
       const ids = Object.keys(state.submissions);
       const maxV = Math.max(0, ...Object.values(state.lastCounts || {}));
-      host.innerHTML = `<h2>🏆 ROUND ${state.round} RESULTS</h2>
+      const winId = ids.find(id => state.lastCounts[id] === maxV && maxV > 0);
+      const winPlayer = state.players.find(p => p.id === winId);
+
+      host.innerHTML = `
+        <h2>🏆 ${state.isTiebreaker ? "TIEBREAKER" : `ROUND ${state.round}`} RESULTS REVEAL</h2>
+        <div class="compare-grid" style="margin-top:10px;">
+          <div class="card">
+            <div class="pill pink" style="margin-bottom:6px;">
+              ${state.mode === "painter" ? "🎨 PAINTER'S SECRET" : "🎯 TARGET"}
+            </div>
+            <div class="mini-art">
+              <img src="${state.targetImageUrl}" alt="Target image" />
+            </div>
+            <div style="margin-top:6px; font-size:0.76rem; color:var(--gold); font-weight:800;">
+              "${state.secretPainterPrompt}"
+            </div>
+          </div>
+          <div class="card winner">
+            <div class="pill gold" style="margin-bottom:6px;">👑 WINNER: ${winPlayer ? winPlayer.name : "NONE"}</div>
+            <div class="mini-art">
+              ${winId && state.submissions[winId].imageUrl
+                ? `<img src="${state.submissions[winId].imageUrl}" alt="Winning image" />`
+                : `<span class="muted" style="font-size:0.75rem;">No image</span>`}
+            </div>
+            <div style="margin-top:6px; font-size:0.76rem; color:var(--cyan); font-weight:800;">
+              "${winId ? state.submissions[winId].prompt : "No submissions"}"
+            </div>
+          </div>
+        </div>
         <div class="gallery">
-          ${ids.map((id, i) => {
+          ${ids.map(id => {
             const p = state.players.find(x => x.id === id);
             const v = state.lastCounts[id] || 0;
-            return `<div class="card ${v === maxV && maxV > 0 ? 'winner' : ''}">
-              ${makeArtSVG(state.currentTarget, p.name)}
-              <div style="font-weight:900; color:var(--gold); margin-top:4px;">${p.name} — +${v} pts</div>
-              <div class="muted" style="font-size:0.75rem;">"${state.submissions[id]}"</div>
-            </div>`;
+            const got2x = state.painterVoteTarget === id;
+            return `
+              <div class="card ${id === winId ? 'winner' : ''}">
+                <div class="mini-art">
+                  ${state.submissions[id].imageUrl
+                    ? `<img src="${state.submissions[id].imageUrl}" alt="${p.name}" />`
+                    : `<span class="muted" style="font-size:0.75rem;">⚠️ Failed</span>`}
+                </div>
+                <div style="font-weight:900; color:var(--gold); margin-top:4px; font-size:0.86rem;">
+                  ${p.name} (+${v})
+                </div>
+                ${got2x ? `<span class="pill gold" style="font-size:0.64rem; margin-top:4px;">🎨 PAINTER'S PICK (+1 PT)</span>` : ""}
+                <div class="muted" style="font-size:0.7rem; margin-top:4px;">"${state.submissions[id].prompt}"</div>
+              </div>
+            `;
           }).join("")}
         </div>
-        <button class="btn green" style="margin-top:14px;" onclick="nextStep()">
-          ${state.round >= state.maxRounds ? "FINAL SCORES →" : "NEXT ROUND →"}
-        </button>`;
-      phone.innerHTML = `<div><h3>Round complete!</h3><p class="muted">Check the Host TV to see the winning image and prompt reveal.</p></div>
-        <button class="btn green" onclick="nextStep()">CONTINUE</button>`;
+        <div style="margin-top:12px;">
+          <button class="btn green" onclick="nextStep()">
+            ${state.isTiebreaker ? "FINAL PODIUM →" : state.round >= state.maxRounds ? "CHECK WINNER →" : "NEXT ROUND →"}
+          </button>
+        </div>
+      `;
+      phone.innerHTML = `
+        <div>
+          <h3>Round complete!</h3>
+          <p class="muted" style="margin-top:8px;">
+            See the ${state.mode === "painter" ? "Painter's original secret prompt" : "target prompt"} and winning AI image revealed on the Host TV.
+          </p>
+        </div>
+        <button class="btn green full" onclick="nextStep()">Continue →</button>
+      `;
     } else if (state.phase === "final") {
       const sorted = [...state.players].sort((a, b) => b.score - a.score);
-      host.innerHTML = `<h2>🎉 GAME OVER — WINNER: ${sorted[0].name}!</h2>
-        <p style="font-size:2.4rem; margin:12px 0;">👑</p>
-        <p class="muted">Final score: <strong>${sorted[0].score} pts</strong></p>
-        <button class="btn gold" style="margin-top:14px;" onclick="startGame()">PLAY AGAIN</button>`;
-      phone.innerHTML = `<div><h3>Thanks for playing!</h3><p class="muted">Final rank updated on the Host TV.</p></div>
-        <button class="btn gold" onclick="resetToHome()">BACK TO MENU</button>`;
+      host.innerHTML = `
+        <h2>🎉 CHAMPION: ${sorted[0].name}!</h2>
+        <div style="font-size:3rem; margin:10px 0;">👑</div>
+        <p style="font-size:1.1rem; color:var(--gold); font-weight:900;">${sorted[0].score} TOTAL POINTS</p>
+        <div style="margin-top:14px;">
+          <button class="btn gold" onclick="startGame()">🔁 Play Again</button>
+        </div>
+      `;
+      phone.innerHTML = `
+        <div><h3>Thanks for playing!</h3><p class="muted" style="margin-top:8px;">Final rankings are on the Host TV.</p></div>
+        <button class="btn gold full" onclick="resetToHome()">Back to Menu</button>
+      `;
     }
 
     document.getElementById("scoreboard").innerHTML =
-      [...state.players].sort((a, b) => b.score - a.score).map(p =>
-        `<div class="score-row"><span>${painter && painter.id === p.id ? "🎨 " : ""}${p.name}</span><span style="color:var(--gold);">${p.score} pts</span></div>`
+      [...state.players].sort((a, b) => b.score - a.score).map((p, idx) =>
+        `<div class="score-row">
+          <span>#${idx + 1} ${painter && painter.id === p.id ? "🎨 " : ""}${p.name}</span>
+          <span style="color:var(--gold);">${p.score} pts</span>
+        </div>`
       ).join("");
   }
 </script>
