@@ -343,9 +343,11 @@
     $("syncBadge").textContent = botMode ? "LOCAL BOT TEST" : "FIREBASE LIVE";
     $("landingScreen").classList.add("hidden");
     $("gameScreen").classList.remove("hidden");
+    render();
   }
 
-  function attachWatch(code) {
+  async function attachWatch(code) {
+    const { watchRoom } = await getFirebase();
     return watchRoom(code, (room) => {
       if (!room) return;
       state.mode = room.mode || state.mode;
@@ -366,13 +368,13 @@
   $("hostRoomBtn").onclick = async () => {
     $("lobbyStatus").textContent = "Connecting to Firebase...";
     try {
-      const { createRoom, joinRoom, watchRoom } = await getFirebase();
+      const { createRoom, joinRoom } = await getFirebase();
       const name = ($("nameInput").value || "Host").trim();
       const code = await createRoom(state.mode, state.maxRounds);
       await joinRoom(code, playerId, name);
       enterGameUI(code, true, false);
       $("lobbyStatus").textContent = "";
-      state.unsubscribe = attachWatch(code);
+      state.unsubscribe = await attachWatch(code);
     } catch (e) {
       $("lobbyStatus").textContent = "Firebase error: " + e.message;
     }
@@ -388,7 +390,7 @@
       const joined = await joinRoom(code, playerId, name);
       enterGameUI(joined, false, false);
       $("lobbyStatus").textContent = "";
-      state.unsubscribe = attachWatch(joined);
+      state.unsubscribe = await attachWatch(joined);
     } catch (e) {
       $("lobbyStatus").textContent = "Firebase error: " + e.message;
     }
