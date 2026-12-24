@@ -259,7 +259,9 @@
     isTiebreaker: false,
     unsubscribe: null,
     autoGenRound: null,
-    generatingGallery: false
+    generatingGallery: false,
+    voteOrder: [],
+    voteOrderRound: null
   };
 
   const $ = (id) => document.getElementById(id);
@@ -293,7 +295,8 @@
         const canvas = document.createElement("canvas");
         canvas.width = Math.max(1, Math.round(img.width * scale));
         canvas.height = Math.max(1, Math.round(img.height * scale));
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         resolve(canvas.toDataURL("image/jpeg", quality));
       };
       img.onerror = () => resolve(dataUrl);
@@ -345,6 +348,33 @@
     const list = getOrderedPlayers();
     if (!list.length) return null;
     return list[(state.round - 1) % list.length];
+  }
+
+  function getRandomizedEntries() {
+    const painter = getPainter();
+    const entries = Object.entries(state.submissions || {}).filter(([pid]) => {
+      if (state.mode === "painter" && painter && pid === painter.id) return false;
+      return true;
+    });
+
+    if (state.voteOrderRound !== state.round || state.voteOrder.length !== entries.length) {
+      const ids = entries.map(([pid]) => pid);
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      state.voteOrder = ids;
+      state.voteOrderRound = state.round;
+    }
+
+    const byId = Object.fromEntries(entries);
+    return state.voteOrder
+      .filter((pid) => Boolean(byId[pid]))
+      .map((pid, idx) => ({
+        pid,
+        label: `Image ${idx + 1}`,
+        sub: byId[pid]
+      }));
   }
 
   async function syncPatch(patch) {
@@ -487,6 +517,8 @@
     state.phase = "lobby";
     state.autoGenRound = null;
     state.generatingGallery = false;
+    state.voteOrder = [];
+    state.voteOrderRound = null;
     $("roomBadge").textContent = "Room —";
     $("syncBadge").textContent = "Ready";
     $("gameScreen").classList.add("hidden");
@@ -499,6 +531,8 @@
     state.painterPick = null;
     state.autoGenRound = null;
     state.generatingGallery = false;
+    state.voteOrder = [];
+    state.voteOrderRound = null;
     state.submissions = {};
     state.votes = {};
     state.lastError = "";
@@ -751,13 +785,21 @@
     if (state.phase === "vote") {
       const isPainter = painter && painter.id === playerId;
       const canVoteHere = state.mode === "painter" ? isPainter : (state.myVoteRound !== state.round);
-      const entries = Object.entries(state.submissions);
+      const items = getRandomizedEntries();
 
       host.innerHTML = `<h2>${state.mode === "painter" ? "Painter picks the winner" : "Vote for the best match"}</h2>
         <div class="timer" id="timerVal">${state.timer}s</div>
-        <p class="cue">${state.mode === "painter" ? "One pick earns +1 point." : "Cast one anonymous vote on your phone."}</p>
-        <div class="gallery">${entries.map(([pid, sub]) =>
-          `<div class="card"><div class="mini-art">${sub.imageUrl ? `<img src="${sub.imageUrl}" alt="Entry" />` : `<div class="muted" style="padding:18px; text-align:center;">Failed${state.isHost ? `<br/><button class="btn secondary sm" style="margin-top:6px;" data-retry="${pid}">Retry</button>` : ""}</div>`}</div><div class="muted" style="font-weight:600;">Anonymous entry</div></div>`
+        ${state.targetImageUrl
+          ? `<div class="art-frame compact"><img src="${state.targetImageUrl}" alt="Original target image" /></div>`
+          : ""}
+        <p class="cue">${state.mode === "painter"
+          ? "Compare against the original and judge by image number — prompts reveal after voting."
+          : "Compare against the original and cast 1 anonymous vote by image number."}</p>
+        <div class="gallery">${items.map(({ pid, label, sub }) =>
+          `<div class="card">
+            <div class="mini-art">${sub.imageUrl ? `<img src="${sub.imageUrl}" alt="${label}" />` : `<div class="muted" style="padding:18px; text-align:center;">Failed${state.isHost ? `<br/><button class="btn secondary sm" style="margin-top:6px;" data-retry="${pid}">Retry</button>` : ""}</div>`}</div>
+            <div style="font-weight:800; font-size:0.9rem; text-align:center;">${label}</div>
+          </div>`
         ).join("")}</div>`;
 
       host.querySelectorAll("[data-retry]").forEach(btn => {
@@ -768,10 +810,14 @@
         };
       });
 
+      const voteChoices = state.mode === "painter" ? items : items.filter(({ pid }) => pid !== playerId);
+
       phone.innerHTML = canVoteHere
-        ? `<div><h3>${state.mode === "painter" ? "Pick the winner (+1 pt)" : "Cast your vote"}</h3>${entries.filter(([pid]) => pid !== playerId).map(([pid, sub]) =>
-            `<button class="btn secondary full sm" style="margin-top:8px; text-align:left;" data-vote="${pid}">${sub.prompt ? sub.prompt.slice(0, 52) : pid}</button>`
-          ).join("")}</div>`
+        ? `<div><h3>${state.mode === "painter" ? "Pick the winning image (+1 pt)" : "Vote for an image"}</h3>
+            <p class="muted" style="margin:4px 0 10px;">Original image is on the main screen. Prompts stay hidden until voting ends.</p>
+            ${voteChoices.map(({ pid, label }) =>
+              `<button class="btn secondary full sm" style="margin-top:8px;" data-vote="${pid}">Vote ${label}</button>`
+            ).join("")}</div>`
         : `<div><h3>Vote recorded</h3><p class="muted" style="margin-top:6px;">Waiting for results...</p></div>`;
 
       phone.querySelectorAll("[data-vote]").forEach(btn => {
@@ -787,17 +833,23 @@
       return;
     }
 
-    const entries = Object.entries(state.submissions);
+    const items = getRandomizedEntries();
     host.innerHTML = `<h2>${state.phase === "final" ? "Final standings" : "Round results"}</h2>
       ${state.secretPrompt ? `<p class="cue" style="margin:6px 0;">Original prompt: <strong>${state.secretPrompt}</strong></p>` : ""}
-      <div class="gallery">${entries.map(([pid, sub]) => {
+      <div class="gallery">${items.map(({ pid, label, sub }) => {
         const isPick = state.painterPick === pid;
-        return `<div class="card ${isPick ? "winner" : ""}"><div class="mini-art">${sub.imageUrl ? `<img src="${sub.imageUrl}" alt="Entry" />` : ""}</div>
-          <div style="font-weight:800; font-size:0.9rem; margin-bottom:2px;">${state.players[pid]?.name || pid}${isPick ? " · Winner" : ""}</div>
-          <div class="muted" style="font-size:0.78rem;">${sub.prompt || ""}</div></div>`;
+        const author = state.players[pid]?.name || pid;
+        return `<div class="card ${isPick ? "winner" : ""}">
+          <div class="mini-art">${sub.imageUrl ? `<img src="${sub.imageUrl}" alt="${label}" />` : ""}</div>
+          <div class="row" style="justify-content:space-between; margin-bottom:4px;">
+            <span style="font-weight:800; font-size:0.86rem;">${label} · ${author}</span>
+            ${isPick ? `<span class="pill winner">Winner</span>` : ""}
+          </div>
+          <div class="muted" style="font-size:0.8rem;">&ldquo;${sub.prompt || "No prompt recorded"}&rdquo;</div>
+        </div>`;
       }).join("")}</div>
       ${state.isHost && state.phase !== "final" ? `<button class="btn" style="margin-top:16px;" id="nextRoundBtn">Next round →</button>` : ""}`;
-    phone.innerHTML = `<div><h3>${state.phase === "final" ? "Game over" : "Round complete"}</h3><p class="muted" style="margin-top:6px;">Check the scoreboard on the main screen.</p></div>`;
+    phone.innerHTML = `<div><h3>${state.phase === "final" ? "Game over" : "Round complete"}</h3><p class="muted" style="margin-top:6px;">See each player's prompt and the scoreboard on the main screen.</p></div>`;
     if ($("nextRoundBtn")) {
       $("nextRoundBtn").onclick = () => {
         if (state.round >= state.maxRounds) { state.phase = "final"; render(); }
