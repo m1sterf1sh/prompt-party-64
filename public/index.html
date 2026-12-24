@@ -9,30 +9,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #ffffff;
-    --surface: #f4f4f5;
-    --surface-hover: #e4e4e7;
-    --border: #e4e4e7;
-    --border-strong: #d4d4d8;
-    --ink: #18181b;
-    --ink-soft: #52525b;
-    --muted: #71717a;
-    --accent: #18181b;
-    --accent-press: #000000;
-    --painter-bg: #ffe4e6;
-    --painter-ink: #e11d48;
-    --painter-border: #fecdd3;
-    --winner-bg: #dcfce7;
-    --winner-ink: #15803d;
-    --winner-border: #86efac;
-    --info-bg: #f4f4f5;
-    --info-ink: #18181b;
-    --warn-bg: #fef3c7;
-    --warn-ink: #b45309;
-    --danger-bg: #fee2e2;
-    --danger-ink: #b91c1c;
+    --bg: #eae7e0;
+    --surface: #f4f2ed;
+    --card: #e2dfd7;
+    --border: #cfc9bc;
+    --border-strong: #b8b1a2;
+    --ink: #222226;
+    --ink-soft: #4e4d55;
+    --muted: #6c6a73;
+    --painter-bg: #f6e2e6;
+    --painter-ink: #b42348;
+    --painter-border: #e5b8c2;
+    --winner-bg: #dceee3;
+    --winner-ink: #1f6b3b;
+    --winner-border: #a6d3b7;
+    --danger-bg: #f7e1e1;
+    --danger-ink: #9f2525;
     --radius: 16px;
-    --radius-sm: 10px;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -49,338 +42,105 @@
   .wrap { max-width: 1120px; margin: 0 auto; }
 
   .card-panel {
-    background: var(--bg);
+    background: var(--surface);
     border: 1.5px solid var(--border);
     border-radius: var(--radius);
     padding: 20px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 6px rgba(24, 24, 27, 0.05);
   }
 
   .topbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 18px;
-    margin-bottom: 20px;
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--bg);
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    padding: 12px 18px; margin-bottom: 20px;
+    border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--surface);
   }
-
-  .logo {
-    font-size: 1.35rem;
-    font-weight: 900;
-    letter-spacing: -0.03em;
-    color: var(--ink);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .logo-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--painter-ink);
-    display: inline-block;
-  }
-
+  .logo { font-size: 1.3rem; font-weight: 900; letter-spacing: -0.03em; display: flex; align-items: center; gap: 8px; }
+  .logo-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--painter-ink); display: inline-block; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
 
   .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    background: var(--surface);
-    color: var(--ink-soft);
-    border: 1px solid var(--border);
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px;
+    font-size: 0.74rem; font-weight: 700; background: var(--card); color: var(--ink-soft); border: 1px solid var(--border);
   }
   .pill.painter { background: var(--painter-bg); color: var(--painter-ink); border-color: var(--painter-border); }
   .pill.winner { background: var(--winner-bg); color: var(--winner-ink); border-color: var(--winner-border); }
-  .pill.dark { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .pill.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: #fde68a; }
+  .pill.dark { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 
   .btn {
-    font-family: inherit;
-    font-weight: 700;
-    font-size: 0.92rem;
-    padding: 12px 18px;
-    border-radius: 12px;
-    border: 1.5px solid var(--ink);
-    border-bottom-width: 3px;
-    cursor: pointer;
-    color: #ffffff;
-    background: var(--ink);
-    transition: transform 0.08s ease, background 0.12s ease, opacity 0.12s ease;
+    font-family: inherit; font-weight: 700; font-size: 0.92rem; padding: 12px 18px;
+    border-radius: 12px; border: 1.5px solid var(--ink); border-bottom-width: 3px;
+    cursor: pointer; color: var(--surface); background: var(--ink);
+    transition: transform 0.08s ease, background 0.12s ease;
     touch-action: manipulation;
   }
-  .btn:hover:not(:disabled) { background: #27272a; }
+  .btn:hover:not(:disabled) { background: #34343b; }
   .btn:active:not(:disabled) { transform: translateY(1px); border-bottom-width: 1.5px; }
-  .btn.secondary {
-    background: var(--bg);
-    color: var(--ink);
-    border-color: var(--border-strong);
-  }
-  .btn.secondary:hover:not(:disabled) { background: var(--surface); }
-  .btn.success {
-    background: #16a34a;
-    border-color: #15803d;
-    color: #fff;
-  }
-  .btn.success:hover:not(:disabled) { background: #15803d; }
-  .btn.ghost {
-    background: transparent;
-    color: var(--muted);
-    border-color: transparent;
-    border-bottom-width: 0;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    padding: 8px 12px;
-  }
-  .btn.ghost:hover:not(:disabled) { color: var(--ink); background: transparent; }
+  .btn.secondary { background: var(--card); color: var(--ink); border-color: var(--border-strong); }
+  .btn.secondary:hover:not(:disabled) { background: #d6d2c8; }
+  .btn.success { background: #266b43; border-color: #1d5434; color: #f4f7f5; }
+  .btn.ghost { background: transparent; color: var(--muted); border: 0; text-decoration: underline; text-underline-offset: 3px; padding: 8px 12px; }
   .btn.sm { padding: 7px 12px; font-size: 0.8rem; border-radius: 9px; border-bottom-width: 2px; }
   .btn.full { width: 100%; }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-  .landing {
-    max-width: 680px;
-    margin: 24px auto;
-    text-align: center;
-    padding: 36px 28px;
-  }
-  .landing h1 {
-    font-size: 2.35rem;
-    font-weight: 900;
-    letter-spacing: -0.04em;
-    color: var(--ink);
-    margin-bottom: 8px;
-  }
-  .subtitle {
-    color: var(--muted);
-    font-size: 1rem;
-    max-width: 460px;
-    margin: 0 auto 24px;
-  }
+  .landing { max-width: 780px; margin: 24px auto; text-align: center; padding: 34px 28px; }
+  .landing h1 { font-size: 2.3rem; font-weight: 900; letter-spacing: -0.04em; margin-bottom: 8px; }
+  .subtitle { color: var(--muted); font-size: 0.98rem; max-width: 500px; margin: 0 auto 22px; }
 
-  .mode-cards {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin: 0 0 22px;
-    text-align: left;
-  }
-  @media (max-width: 560px) { .mode-cards { grid-template-columns: 1fr; } }
+  .mode-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 20px; text-align: left; }
+  @media (max-width: 720px) { .mode-cards { grid-template-columns: 1fr; } }
+  .mode-card { background: var(--card); border: 2px solid transparent; border-radius: 14px; padding: 15px; cursor: pointer; }
+  .mode-card.active { background: var(--surface); border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+  .mode-card h3 { font-size: 0.98rem; font-weight: 800; margin-bottom: 4px; }
+  .mode-card p { font-size: 0.83rem; color: var(--ink-soft); }
 
-  .mode-card {
-    background: var(--surface);
-    border: 2px solid transparent;
-    border-radius: 14px;
-    padding: 16px;
-    cursor: pointer;
-    transition: border-color 0.12s ease, background 0.12s ease;
-  }
-  .mode-card:hover { background: #ececef; }
-  .mode-card.active {
-    background: var(--bg);
-    border-color: var(--ink);
-    box-shadow: 0 2px 0 var(--ink);
-  }
-  .mode-card h3 { font-size: 0.98rem; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
-  .mode-card p { font-size: 0.84rem; color: var(--ink-soft); line-height: 1.4; }
-
-  .form-row {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 10px;
-    max-width: 460px;
-    margin: 0 auto 14px;
-  }
-  @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
-
-  input, textarea {
-    width: 100%;
-    background: var(--bg);
-    color: var(--ink);
-    border: 1.5px solid var(--border-strong);
-    border-radius: 12px;
-    padding: 12px 14px;
-    font-size: 0.96rem;
-    font-family: inherit;
-    transition: border-color 0.12s ease;
-  }
-  input::placeholder, textarea::placeholder { color: #a1a1aa; }
-  textarea { min-height: 110px; resize: vertical; }
-  input:focus, textarea:focus { outline: none; border-color: var(--ink); }
-
-  .cta-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    max-width: 460px;
-    margin: 0 auto 6px;
-  }
-  @media (max-width: 480px) { .cta-row { grid-template-columns: 1fr; } }
-
-  .grid-dual {
-    display: grid;
-    grid-template-columns: 1.35fr 0.85fr;
-    gap: 18px;
-    align-items: start;
-  }
+  .form-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; max-width: 460px; margin: 0 auto 14px; }
+  .cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 460px; margin: 0 auto 6px; }
+  .grid-dual { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 18px; align-items: start; }
   @media (max-width: 860px) { .grid-dual { grid-template-columns: 1fr; } }
 
-  .stage {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 20px;
-    text-align: center;
+  input, textarea {
+    width: 100%; background: var(--bg); color: var(--ink); border: 1.5px solid var(--border-strong);
+    border-radius: 12px; padding: 12px 14px; font-size: 0.96rem; font-family: inherit;
   }
-  .stage h2 {
-    font-size: 1.35rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-  .cue {
-    margin-top: 4px;
-    color: var(--ink-soft);
-    font-size: 0.9rem;
-    font-weight: 500;
-  }
-  .timer {
-    display: inline-block;
-    margin: 10px 0 8px;
-    padding: 4px 14px;
-    border-radius: 999px;
-    background: var(--bg);
-    border: 1.5px solid var(--border-strong);
-    font-size: 1.25rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink);
-  }
+  textarea { min-height: 105px; resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: var(--ink); }
 
-  .art-frame {
-    width: 100%;
-    max-width: 480px;
-    aspect-ratio: 16 / 9;
-    margin: 10px auto;
-    border-radius: 12px;
-    border: 1.5px solid var(--border-strong);
-    overflow: hidden;
-    background: #e4e4e7;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .stage { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; text-align: center; }
+  .cue { margin-top: 4px; color: var(--ink-soft); font-size: 0.9rem; font-weight: 500; }
+  .timer {
+    display: inline-block; margin: 10px 0 8px; padding: 4px 14px; border-radius: 999px;
+    background: var(--surface); border: 1.5px solid var(--border-strong); font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums;
   }
-  .art-frame.compact { max-width: 360px; margin: 10px auto 8px; }
+  .art-frame {
+    width: 100%; max-width: 480px; aspect-ratio: 16 / 9; margin: 10px auto;
+    border-radius: 12px; border: 1.5px solid var(--border-strong); overflow: hidden; background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .art-frame.compact { max-width: 360px; }
   .art-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-  .gallery {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 12px;
-    margin-top: 14px;
-  }
-  .card {
-    background: var(--bg);
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 8px;
-    text-align: left;
-  }
-  .card.winner {
-    background: var(--winner-bg);
-    border-color: var(--winner-border);
-  }
-  .card .mini-art {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    border-radius: 8px;
-    overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    margin-bottom: 6px;
-  }
-  .card .mini-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 14px; }
+  .card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; text-align: left; }
+  .card.winner { background: var(--winner-bg); border-color: var(--winner-border); }
 
   .phone-frame {
-    background: var(--surface);
-    border: 1.5px solid var(--border);
-    border-radius: 16px;
-    padding: 18px;
-    min-height: 340px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 14px;
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 18px; min-height: 340px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
   }
-  .phone-frame h3 {
-    font-size: 1.1rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-
   .scores { display: grid; gap: 8px; margin-top: 14px; }
   .score-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 14px;
-    border-radius: 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    font-weight: 700;
-    font-size: 0.92rem;
+    display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;
+    border-radius: 12px; background: var(--card); border: 1px solid var(--border); font-weight: 700; font-size: 0.92rem;
   }
-
-  .spinner {
-    width: 36px;
-    height: 36px;
-    border: 3.5px solid var(--border-strong);
-    border-top-color: var(--ink);
-    border-radius: 50%;
-    animation: spin 0.75s linear infinite;
-    margin: 16px auto;
-  }
+  .spinner { width: 36px; height: 36px; border: 3.5px solid var(--border-strong); border-top-color: var(--ink); border-radius: 50%; animation: spin 0.75s linear infinite; margin: 16px auto; }
   @keyframes spin { to { transform: rotate(360deg); } }
-
-  .error-box {
-    background: var(--danger-bg);
-    border: 1px solid #fca5a5;
-    color: var(--danger-ink);
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin: 8px 0;
-  }
-  .secret-badge {
-    display: inline-block;
-    margin-top: 8px;
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: var(--painter-bg);
-    border: 1px solid var(--painter-border);
-    color: var(--painter-ink);
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
+  .error-box { background: var(--danger-bg); border: 1px solid #e2b4b4; color: var(--danger-ink); border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; font-weight: 600; margin: 8px 0; }
   .muted { color: var(--muted); font-size: 0.86rem; }
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
-
 <div class="wrap">
   <header class="topbar">
     <div class="logo"><span class="logo-dot"></span> Promptionary</div>
@@ -394,16 +154,20 @@
 
   <section id="landingScreen" class="card-panel landing">
     <h1>Promptionary</h1>
-    <p class="subtitle">See the image. Write the prompt. Fool the judge or match the original.</p>
+    <p class="subtitle">See the image. Write the prompt. Fool the judge, match the original, or bluff the room.</p>
 
     <div class="mode-cards">
       <div class="mode-card active" id="cardPainter" data-mode="painter">
         <h3>Painter Mode</h3>
-        <p>Rotating <strong>Painter</strong> writes a secret prompt. Guessers recreate the image; only the Painter picks the winner (+1 pt).</p>
+        <p>Rotating Painter picks a secret prompt; guessers recreate the image and Painter judges.</p>
       </div>
       <div class="mode-card" id="cardClassic" data-mode="classic">
-        <h3>Classic Mode</h3>
-        <p>5 rounds. Everyone sees the same target image, writes a prompt, and casts 1 anonymous vote.</p>
+        <h3>Free-for-All</h3>
+        <p>Everyone sees the target image, writes a prompt, and votes anonymously.</p>
+      </div>
+      <div class="mode-card" id="cardImpromptu" data-mode="impromptu">
+        <h3>Impromptu</h3>
+        <p>One AI image per round. Bluff fake prompts to fool friends and spot the real one.</p>
       </div>
     </div>
 
@@ -426,7 +190,7 @@
     <section class="card-panel">
       <div class="row" style="justify-content:space-between; margin-bottom:12px;">
         <span class="pill dark" id="roundLabel">Round 1 of 5</span>
-        <span class="pill painter hidden" id="painterBadge">Painter: —</span>
+        <span class="pill painter hidden" id="painterBadge">Prompter: —</span>
         <span class="pill" id="phaseLabel">Lobby</span>
       </div>
       <div class="stage" id="hostStage"></div>
@@ -446,4 +210,565 @@
 <script type="module">
   let fb = null;
   async function getFirebase() {
-    if (!fb) fb = await import
+    if (!fb) fb = await import("./firebase-sync.js");
+    return fb;
+  }
+
+  const FALLBACK_SCENES = [
+    "Photorealistic cinematic shot of an astronaut sitting on a Martian rock eating steaming ramen with chopsticks",
+    "Renaissance oil painting portrait of a regal raccoon king wearing crimson velvet and a golden crown",
+    "Ultra-detailed macro photograph of a translucent glass frog on a wet rainforest leaf",
+    "Stop-motion claymation pirate ship sailing across soap bubbles in a vintage clawfoot bathtub",
+    "Cyberpunk night photography of a lone samurai with a glowing umbrella in a rainy Tokyo alley"
+  ];
+  const BOT_NAMES = ["PixelBot", "GlitchCat", "Sketchy"];
+  const BOT_BLUFFS = [
+    "Vintage postcard of a deep-sea diver feeding glowing jellyfish",
+    "Diorama of a tiny bakery inside a hollowed-out sourdough loaf",
+    "1970s Polaroid of a golden retriever wearing ski goggles"
+  ];
+
+  const playerId = localStorage.getItem("pp64_pid") || ("p_" + Math.random().toString(36).slice(2, 9));
+  localStorage.setItem("pp64_pid", playerId);
+  const NAME_STORAGE_KEY = "pp64_player_name";
+
+  function freshImpromptu() {
+    return { prompterId: null, prompterName: "", options: {}, bluffs: {}, votes: {}, breakdown: {}, scoredRound: null };
+  }
+
+  const state = {
+    mode: "painter",
+    roomCode: null,
+    isHost: false,
+    botMode: false,
+    busy: false,
+    round: 1,
+    maxRounds: 5,
+    phase: "lobby",
+    timer: 0,
+    interval: null,
+    secretPrompt: "",
+    targetImageUrl: "",
+    lastError: "",
+    players: {},
+    submissions: {},
+    votes: {},
+    painterPick: null,
+    impromptu: freshImpromptu(),
+    autoAdvanceKey: null,
+    unsubscribe: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const savedName = localStorage.getItem(NAME_STORAGE_KEY) || "";
+  if (savedName) $("nameInput").value = savedName;
+  $("nameInput").addEventListener("input", () => localStorage.setItem(NAME_STORAGE_KEY, $("nameInput").value));
+
+  function normalizePrompt(str) { return (str || "").trim().replace(/\s+/g, " "); }
+  function normalizeKey(str) { return normalizePrompt(str).toLowerCase(); }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  async function compressDataUrl(dataUrl, maxWidth = 640, quality = 0.72) {
+    if (!dataUrl || !dataUrl.startsWith("data:image/")) return dataUrl;
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
+
+  async function generateImage(prompt, aspectRatio = "16:9") {
+    const res = await fetch("/api/generate-image", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, aspectRatio })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Image generation failed");
+    return compressDataUrl(data.imageUrl);
+  }
+
+  function applyModeBadge(m) {
+    $("cardPainter").classList.toggle("active", m === "painter");
+    $("cardClassic").classList.toggle("active", m === "classic");
+    $("cardImpromptu").classList.toggle("active", m === "impromptu");
+    $("modeBadge").textContent = m === "painter" ? "Painter" : m === "impromptu" ? "Impromptu" : "Free-for-All";
+  }
+
+  document.querySelectorAll(".mode-card").forEach(el => {
+    el.addEventListener("click", () => {
+      state.mode = el.dataset.mode;
+      applyModeBadge(state.mode);
+    });
+  });
+
+  function getOrderedPlayers() { return Object.entries(state.players || {}).map(([id, p]) => ({ id, ...p })); }
+
+  function getActiveLeadPlayer() {
+    const list = getOrderedPlayers();
+    if (!list.length) return null;
+    if (state.mode === "impromptu") {
+      return state.players[state.impromptu.prompterId]
+        ? { id: state.impromptu.prompterId, ...state.players[state.impromptu.prompterId] }
+        : list[(state.round - 1) % list.length];
+    }
+    return state.mode === "painter" ? list[(state.round - 1) % list.length] : null;
+  }
+
+  async function syncPatch(patch) {
+    if (state.botMode || !state.roomCode) return;
+    const { updateRoom } = await getFirebase();
+    await updateRoom(state.roomCode, patch);
+  }
+
+  function startTimer(seconds, onExpire) {
+    clearInterval(state.interval);
+    state.timer = seconds;
+    state.interval = setInterval(() => {
+      state.timer = Math.max(0, state.timer - 1);
+      const el = $("timerVal");
+      if (el) el.textContent = state.timer + "s";
+      if (state.timer <= 0) {
+        clearInterval(state.interval);
+        if (onExpire) onExpire();
+      }
+    }, 1000);
+  }
+
+  function setLobbyBusy(isBusy, msg = "") {
+    state.busy = isBusy;
+    $("hostRoomBtn").disabled = isBusy;
+    $("joinRoomBtn").disabled = isBusy;
+    $("botTestBtn").disabled = isBusy;
+    $("lobbyStatus").textContent = msg;
+  }
+
+  function enterGameUI(code, isHost, botMode) {
+    state.roomCode = code;
+    state.isHost = isHost;
+    state.botMode = botMode;
+    $("roomBadge").textContent = "Room " + code;
+    $("syncBadge").textContent = botMode ? "Solo test" : "Live";
+    $("landingScreen").classList.add("hidden");
+    $("gameScreen").classList.remove("hidden");
+    render();
+  }
+
+  function getExpectedBluffers() {
+    const lead = getActiveLeadPlayer();
+    const humans = getOrderedPlayers().filter(p => !p.isBot);
+    const pool = humans.length > 0 ? humans : getOrderedPlayers();
+    return Math.max(0, pool.length - (lead ? 1 : 0));
+  }
+
+  async function maybeAutoAdvanceImpromptu() {
+    if (!state.isHost || state.botMode) return;
+    const rk = "r" + state.round;
+    const bluffs = state.impromptu.bluffs?.[rk] || {};
+    const votes = state.impromptu.votes?.[rk] || {};
+    const expected = getExpectedBluffers();
+
+    if (state.phase === "bluffing" && expected > 0 && Object.keys(bluffs).length >= expected) {
+      const key = `${state.round}:bluffing->voting`;
+      if (state.autoAdvanceKey !== key) { state.autoAdvanceKey = key; await startImpromptuVoting(); }
+    } else if (state.phase === "voting" && expected > 0 && Object.keys(votes).length >= expected) {
+      const key = `${state.round}:voting->results`;
+      if (state.autoAdvanceKey !== key) { state.autoAdvanceKey = key; await scoreImpromptuRound(); }
+    }
+  }
+
+  async function attachWatch(code) {
+    const { watchRoom } = await getFirebase();
+    return watchRoom(code, (room) => {
+      if (!room) return;
+      state.mode = room.mode || state.mode;
+      state.round = room.round || 1;
+      state.maxRounds = room.maxRounds || 5;
+      state.phase = room.phase || "lobby";
+      state.secretPrompt = room.targetPrompt || "";
+      state.targetImageUrl = room.targetImageUrl || "";
+      state.players = room.players || {};
+      state.submissions = (room.submissions && room.submissions["r" + state.round]) || {};
+      state.votes = (room.votes && room.votes["r" + state.round]) || {};
+      state.painterPick = room.painterPick || null;
+      const imp = room.impromptu || {};
+      state.impromptu = {
+        ...freshImpromptu(),
+        ...imp,
+        options: imp.options || {},
+        bluffs: imp.bluffs || {},
+        votes: imp.votes || {},
+        breakdown: imp.breakdown || {}
+      };
+      applyModeBadge(state.mode);
+      render();
+      maybeAutoAdvanceImpromptu();
+    });
+  }
+
+  $("hostRoomBtn").onclick = async () => {
+    if (state.busy) return;
+    setLobbyBusy(true, "Creating room...");
+    try {
+      const { createRoom, joinRoom } = await getFirebase();
+      const name = ($("nameInput").value || "Host").trim() || "Host";
+      localStorage.setItem(NAME_STORAGE_KEY, name);
+      const code = await createRoom(state.mode, state.maxRounds);
+      await joinRoom(code, playerId, name);
+      setLobbyBusy(false, "");
+      enterGameUI(code, true, false);
+      state.unsubscribe = await attachWatch(code);
+    } catch (e) {
+      setLobbyBusy(false, "Firebase error: " + e.message);
+    }
+  };
+
+  $("joinRoomBtn").onclick = async () => {
+    if (state.busy) return;
+    const name = ($("nameInput").value || "Player").trim() || "Player";
+    const code = ($("codeInput").value || "").trim().toUpperCase();
+    if (!code) { $("lobbyStatus").textContent = "Enter a room code to join."; return; }
+    localStorage.setItem(NAME_STORAGE_KEY, name);
+    setLobbyBusy(true, "Joining room...");
+    try {
+      const { joinRoom } = await getFirebase();
+      const joined = await joinRoom(code, playerId, name);
+      setLobbyBusy(false, "");
+      enterGameUI(joined, false, false);
+      state.unsubscribe = await attachWatch(joined);
+    } catch (e) {
+      setLobbyBusy(false, "Firebase error: " + e.message);
+    }
+  };
+
+  $("botTestBtn").onclick = () => {
+    if (state.busy) return;
+    const name = ($("nameInput").value || "You").trim() || "You";
+    localStorage.setItem(NAME_STORAGE_KEY, name);
+    state.players = {
+      [playerId]: { name, score: 0, isBot: false },
+      b1: { name: BOT_NAMES[0], score: 0, isBot: true },
+      b2: { name: BOT_NAMES[1], score: 0, isBot: true },
+      b3: { name: BOT_NAMES[2], score: 0, isBot: true }
+    };
+    enterGameUI("BOTS", true, true);
+    beginRound(1);
+  };
+
+  $("menuBtn").onclick = () => {
+    clearInterval(state.interval);
+    if (typeof state.unsubscribe === "function") { try { state.unsubscribe(); } catch {} }
+    state.unsubscribe = null;
+    state.roomCode = null;
+    state.isHost = false;
+    state.phase = "lobby";
+    state.autoAdvanceKey = null;
+    state.impromptu = freshImpromptu();
+    $("roomBadge").textContent = "Room —";
+    $("syncBadge").textContent = "Ready";
+    $("gameScreen").classList.add("hidden");
+    $("landingScreen").classList.remove("hidden");
+  };
+
+  async function beginRound(roundNum) {
+    state.round = roundNum;
+    state.autoAdvanceKey = null;
+    state.lastError = "";
+    const ordered = getOrderedPlayers();
+    const prompter = ordered[(roundNum - 1) % Math.max(1, ordered.length)];
+    const rk = "r" + roundNum;
+
+    state.phase = "secret_prompt";
+    state.impromptu.prompterId = prompter?.id || playerId;
+    state.impromptu.prompterName = prompter?.name || "Prompter";
+    state.impromptu.options = {};
+    state.impromptu.bluffs[rk] = {};
+    state.impromptu.votes[rk] = {};
+
+    await syncPatch({
+      round: roundNum,
+      phase: "secret_prompt",
+      targetPrompt: null,
+      targetImageUrl: null,
+      "impromptu/prompterId": state.impromptu.prompterId,
+      "impromptu/prompterName": state.impromptu.prompterName,
+      "impromptu/options": {},
+      [`impromptu/bluffs/${rk}`]: {},
+      [`impromptu/votes/${rk}`]: {}
+    });
+    startTimer(45, () => skipPrompterAndGenerate());
+    render();
+  }
+
+  async function skipPrompterAndGenerate() {
+    await generateImpromptuTarget(FALLBACK_SCENES[(state.round - 1) % FALLBACK_SCENES.length]);
+  }
+
+  async function generateImpromptuTarget(rawPrompt) {
+    clearInterval(state.interval);
+    const clean = normalizePrompt(rawPrompt) || FALLBACK_SCENES[(state.round - 1) % FALLBACK_SCENES.length];
+    state.secretPrompt = clean;
+    state.lastError = "";
+    state.phase = "generating_target";
+    await syncPatch({ phase: "generating_target", targetPrompt: clean });
+    render();
+    try {
+      const url = await generateImage(clean);
+      state.targetImageUrl = url;
+      state.phase = "bluffing";
+      if (state.botMode) {
+        const rk = "r" + state.round;
+        state.impromptu.bluffs[rk] = {
+          b1: { text: BOT_BLUFFS[0], normalizedKey: normalizeKey(BOT_BLUFFS[0]) },
+          b2: { text: BOT_BLUFFS[1], normalizedKey: normalizeKey(BOT_BLUFFS[1]) },
+          b3: { text: BOT_BLUFFS[2], normalizedKey: normalizeKey(BOT_BLUFFS[2]) }
+        };
+      }
+      await syncPatch({ phase: "bluffing", targetImageUrl: url });
+      startTimer(60, () => startImpromptuVoting());
+      render();
+    } catch (e) {
+      state.lastError = e.message;
+      render();
+    }
+  }
+
+  async function submitImpromptuBluff(rawText) {
+    const clean = normalizePrompt(rawText);
+    const key = normalizeKey(clean);
+    if (!clean) return { ok: false, msg: "Write a bluff before submitting." };
+    if (key === normalizeKey(state.secretPrompt)) return { ok: false, msg: "Too close! That matches the real prompt." };
+    const rk = "r" + state.round;
+    const currentBluffs = { ...(state.impromptu.bluffs?.[rk] || {}) };
+    if (Object.entries(currentBluffs).some(([pid, b]) => pid !== playerId && b?.normalizedKey === key)) {
+      return { ok: false, msg: "Someone already submitted that exact bluff." };
+    }
+    currentBluffs[playerId] = { text: clean, normalizedKey: key, submittedAt: Date.now() };
+    state.impromptu.bluffs[rk] = currentBluffs;
+    await syncPatch({ [`impromptu/bluffs/${rk}/${playerId}`]: currentBluffs[playerId] });
+    if (state.botMode) await startImpromptuVoting();
+    else { render(); maybeAutoAdvanceImpromptu(); }
+    return { ok: true };
+  }
+
+  async function startImpromptuVoting() {
+    clearInterval(state.interval);
+    const rk = "r" + state.round;
+    const bluffs = state.impromptu.bluffs?.[rk] || {};
+    const options = [{ id: "real", text: normalizePrompt(state.secretPrompt), isReal: true, authorId: null }];
+    Object.entries(bluffs).forEach(([pid, b]) => {
+      if (b?.text) options.push({ id: "bluff_" + pid, text: b.text, isReal: false, authorId: pid });
+    });
+    const shuffled = {};
+    shuffleArray(options).forEach(opt => { shuffled[opt.id] = opt; });
+    state.impromptu.options = shuffled;
+    state.phase = "voting";
+    await syncPatch({ phase: "voting", "impromptu/options": shuffled });
+    startTimer(35, () => scoreImpromptuRound());
+    render();
+  }
+
+  async function submitImpromptuVote(optionId) {
+    const rk = "r" + state.round;
+    const votes = { ...(state.impromptu.votes?.[rk] || {}) };
+    votes[playerId] = { optionId, submittedAt: Date.now() };
+    state.impromptu.votes[rk] = votes;
+    await syncPatch({ [`impromptu/votes/${rk}/${playerId}`]: votes[playerId] });
+    if (state.botMode) {
+      getOrderedPlayers().forEach(p => {
+        if (p.isBot && !votes[p.id]) {
+          const pool = Object.keys(state.impromptu.options).filter(id => id !== "bluff_" + p.id);
+          if (pool.length) votes[p.id] = { optionId: pool[Math.floor(Math.random() * pool.length)] };
+        }
+      });
+      await scoreImpromptuRound();
+    } else { render(); maybeAutoAdvanceImpromptu(); }
+  }
+
+  async function scoreImpromptuRound() {
+    clearInterval(state.interval);
+    if (state.impromptu.scoredRound === state.round) { state.phase = "results"; render(); return; }
+    const rk = "r" + state.round;
+    const options = state.impromptu.options || {};
+    const votes = state.impromptu.votes?.[rk] || {};
+    const fooledBy = {};
+    const pointsAwarded = {};
+
+    Object.entries(votes).forEach(([voterId, v]) => {
+      const opt = options[v?.optionId];
+      if (!opt) return;
+      if (opt.isReal) pointsAwarded[voterId] = (pointsAwarded[voterId] || 0) + 2;
+      else if (opt.authorId && opt.authorId !== voterId) {
+        fooledBy[opt.id] = fooledBy[opt.id] || [];
+        fooledBy[opt.id].push(voterId);
+        pointsAwarded[opt.authorId] = (pointsAwarded[opt.authorId] || 0) + 1;
+      }
+    });
+
+    const patches = {
+      phase: "results",
+      "impromptu/scoredRound": state.round,
+      [`impromptu/breakdown/${rk}`]: { fooledBy, pointsAwarded }
+    };
+    Object.entries(pointsAwarded).forEach(([pid, pts]) => {
+      if (state.players[pid]) {
+        const nextScore = (state.players[pid].score || 0) + pts;
+        state.players[pid].score = nextScore;
+        patches[`players/${pid}/score`] = nextScore;
+      }
+    });
+
+    state.impromptu.scoredRound = state.round;
+    state.impromptu.breakdown[rk] = { fooledBy, pointsAwarded };
+    state.phase = "results";
+    await syncPatch(patches);
+    render();
+  }
+
+  function renderScoreboard() {
+    const rows = getOrderedPlayers().sort((a, b) => (b.score || 0) - (a.score || 0));
+    $("scoreboard").innerHTML = rows.map((p, i) =>
+      `<div class="score-row"><span>${i + 1}. ${p.name}${p.id === playerId ? " (You)" : ""}</span><span class="pill ${i === 0 && (p.score || 0) > 0 ? "winner" : ""}">${p.score || 0} pts</span></div>`
+    ).join("");
+  }
+
+  function render() {
+    const active = document.activeElement;
+    if (active && active.tagName === "TEXTAREA") return;
+    renderScoreboard();
+
+    const lead = getActiveLeadPlayer();
+    const isLead = lead && lead.id === playerId;
+    const rk = "r" + state.round;
+    const bluffs = state.impromptu.bluffs?.[rk] || {};
+    const votes = state.impromptu.votes?.[rk] || {};
+    const expected = getExpectedBluffers();
+
+    $("phoneNameBadge").textContent = state.players[playerId]?.name || "You";
+    $("roundLabel").textContent = `Round ${state.round} of ${state.maxRounds}`;
+    $("phaseLabel").textContent = state.phase.replace("_", " ");
+    if (lead) {
+      $("painterBadge").classList.remove("hidden");
+      $("painterBadge").textContent = (state.mode === "impromptu" ? "Prompter: " : "Painter: ") + lead.name;
+      $("phoneRoleLabel").textContent = isLead ? (state.mode === "impromptu" ? "Prompter" : "Painter") : "Player";
+    } else {
+      $("painterBadge").classList.add("hidden");
+      $("phoneRoleLabel").textContent = "Player";
+    }
+
+    const host = $("hostStage");
+    const phone = $("phoneStage");
+
+    if (state.phase === "lobby") {
+      host.innerHTML = `<h2>Room ${state.roomCode}</h2><p class="cue">${getOrderedPlayers().length} players joined.</p>
+        ${state.isHost ? `<button class="btn" style="margin-top:16px;" id="startBtn">Start Round 1</button>` : `<p class="muted" style="margin-top:14px;">Waiting for host...</p>`}`;
+      phone.innerHTML = `<div><h3>In lobby</h3><p class="muted">Eyes on the main screen.</p></div>`;
+      if ($("startBtn")) $("startBtn").onclick = () => beginRound(1);
+      return;
+    }
+
+    if (state.phase === "secret_prompt") {
+      host.innerHTML = `<h2>${lead?.name || "Prompter"} is writing the secret prompt</h2>
+        <div class="timer" id="timerVal">${state.timer}s</div>
+        <p class="cue">One AI image will be generated for everyone.</p>
+        ${state.isHost ? `<button class="btn secondary sm" style="margin-top:12px;" id="skipPrompterBtn">Skip prompter (use fallback)</button>` : ""}`;
+      phone.innerHTML = isLead
+        ? `<div><h3>Secret prompt</h3><p class="muted" style="margin:4px 0 10px;">Describe a vivid scene for one image.</p><textarea id="secretInput" placeholder="e.g., Neon octopus DJing on a subway train..."></textarea></div><button class="btn full" id="sendSecretBtn">Generate image</button>`
+        : `<div><h3>Waiting for Prompter</h3><p class="muted">${lead?.name} is picking this round's image.</p></div>`;
+      if ($("skipPrompterBtn")) $("skipPrompterBtn").onclick = skipPrompterAndGenerate;
+      if ($("sendSecretBtn")) $("sendSecretBtn").onclick = () => generateImpromptuTarget($("secretInput")?.value || "");
+      return;
+    }
+
+    if (state.phase === "generating_target") {
+      host.innerHTML = state.lastError
+        ? `<div class="error-box">${state.lastError}</div><button class="btn" id="retryTargetBtn">Try again</button>`
+        : `<h2>Generating round image...</h2><div class="spinner"></div>`;
+      phone.innerHTML = `<div><h3>Painting...</h3><p class="muted">One image is being generated.</p></div>`;
+      if ($("retryTargetBtn")) $("retryTargetBtn").onclick = () => generateImpromptuTarget(state.secretPrompt);
+      return;
+    }
+
+    if (state.phase === "bluffing") {
+      const bluffCount = Object.keys(bluffs).length;
+      const alreadyBluffed = Boolean(bluffs[playerId]);
+      host.innerHTML = `<h2>Write a convincing bluff</h2>
+        <div class="timer" id="timerVal">${state.timer}s</div>
+        <div class="art-frame"><img src="${state.targetImageUrl}" alt="Round image" /></div>
+        <p class="cue">Bluffs in: <strong>${bluffCount} / ${expected}</strong></p>
+        ${state.isHost ? `<button class="btn secondary sm" style="margin-top:10px;" id="forceVoteBtn">Force next phase (voting)</button>` : ""}`;
+      phone.innerHTML = isLead
+        ? `<div><h3>Live progress</h3><p class="cue">${bluffCount} / ${expected} bluffs in</p><p class="muted" style="margin-top:8px;">You'll watch players try to spot your real prompt next.</p></div>`
+        : alreadyBluffed
+          ? `<div><h3>Bluff locked in</h3><p class="muted">Waiting for the rest of the room...</p></div>`
+          : `<div><h3>Submit a fake prompt</h3><p class="muted" style="margin:4px 0 10px;">Sound like the real prompt that made this image.</p><textarea id="bluffInput" placeholder="Type your bluff..."></textarea><div id="bluffErr" class="error-box hidden"></div></div><button class="btn success full" id="sendBluffBtn">Lock in bluff</button>`;
+      if ($("forceVoteBtn")) $("forceVoteBtn").onclick = startImpromptuVoting;
+      if ($("sendBluffBtn")) {
+        $("sendBluffBtn").onclick = async () => {
+          const res = await submitImpromptuBluff($("bluffInput")?.value || "");
+          if (!res.ok && $("bluffErr")) { $("bluffErr").textContent = res.msg; $("bluffErr").classList.remove("hidden"); }
+        };
+      }
+      return;
+    }
+
+    if (state.phase === "voting") {
+      const opts = Object.values(state.impromptu.options || {});
+      const myVote = votes[playerId]?.optionId;
+      host.innerHTML = `<h2>Which prompt is real?</h2>
+        <div class="timer" id="timerVal">${state.timer}s</div>
+        <div class="art-frame compact"><img src="${state.targetImageUrl}" alt="Round image" /></div>
+        <p class="cue">Votes in: <strong>${Object.keys(votes).length} / ${expected}</strong> · +2 real · +1 per fooled player</p>
+        ${state.isHost ? `<button class="btn secondary sm" style="margin-top:10px;" id="forceResultsBtn">Force results</button>` : ""}`;
+      phone.innerHTML = isLead
+        ? `<div><h3>Spectating</h3><p class="muted">${Object.keys(votes).length} / ${expected} votes in.</p></div>`
+        : myVote
+          ? `<div><h3>Vote recorded</h3><p class="muted">Waiting for results...</p></div>`
+          : `<div><h3>Pick the real prompt</h3>${opts.filter(o => o.authorId !== playerId).map(o =>
+              `<button class="btn secondary full sm" style="margin-top:8px; text-align:left;" data-opt="${o.id}">${o.text}</button>`
+            ).join("")}</div>`;
+      if ($("forceResultsBtn")) $("forceResultsBtn").onclick = scoreImpromptuRound;
+      phone.querySelectorAll("[data-opt]").forEach(btn => { btn.onclick = () => submitImpromptuVote(btn.dataset.opt); });
+      return;
+    }
+
+    const opts = Object.values(state.impromptu.options || {});
+    const fooledBy = state.impromptu.breakdown?.[rk]?.fooledBy || {};
+    host.innerHTML = `<h2>Round ${state.round} results</h2>
+      <div class="art-frame compact"><img src="${state.targetImageUrl}" alt="Round image" /></div>
+      <div class="gallery">${opts.map(o => {
+        const fooledNames = (fooledBy[o.id] || []).map(pid => state.players[pid]?.name || pid);
+        return `<div class="card ${o.isReal ? "winner" : ""}">
+          <div class="pill ${o.isReal ? "winner" : "painter"}" style="margin-bottom:6px;">${o.isReal ? "Real prompt" : `Bluff · ${state.players[o.authorId]?.name || ""}`}</div>
+          <div style="font-weight:700; font-size:0.9rem;">${o.text}</div>
+          <div class="muted" style="margin-top:6px;">${fooledNames.length ? `Fooled: ${fooledNames.join(", ")}` : (o.isReal ? "Original" : "No one fooled")}</div>
+        </div>`;
+      }).join("")}</div>
+      ${state.isHost ? `<button class="btn" style="margin-top:16px;" id="nextRoundBtn">${state.round >= state.maxRounds ? "Finish game" : "Next round →"}</button>` : ""}`;
+    phone.innerHTML = `<div><h3>Round complete</h3><p class="muted">Check who fooled whom on the main screen.</p></div>`;
+    if ($("nextRoundBtn")) {
+      $("nextRoundBtn").onclick = () => {
+        if (state.round >= state.maxRounds) { state.phase = "final"; render(); }
+        else beginRound(state.round + 1);
+      };
+    }
+  }
+</script>
+</body>
+</html>
